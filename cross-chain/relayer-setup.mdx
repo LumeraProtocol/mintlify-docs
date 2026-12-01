@@ -18,7 +18,7 @@ Add a chain entry for Lumera to your Hermes config with these values. The counte
     | RPC | `https://rpc.lumera.io` |
     | gRPC | `https://grpc.lumera.io` |
     | Account prefix | `lumera` |
-    | Gas price | `0.025ulume` |
+    | Gas price | `0.0005ulume` |
 
     The official mainnet RPC can be intermittent. A community alternative is `https://lumera-rpc.polkachu.com`.
   </Tab>
@@ -29,17 +29,17 @@ Add a chain entry for Lumera to your Hermes config with these values. The counte
     | RPC | `https://lumera-testnet-rpc.polkachu.com` |
     | gRPC | `grpc.testnet.lumera.io:443` |
     | Account prefix | `lumera` |
-    | Gas price | `0.025ulume` |
+    | Gas price | `0.0005ulume` |
   </Tab>
 </Tabs>
 
-Fund the relayer's Lumera key with `ulume` to pay for packet delivery. The minimum gas price on Lumera is `0.025ulume`, and governance can change it.
+Fund the relayer's Lumera key with `ulume` to pay for packet delivery. The fee market floor on Lumera is `0.0005ulume` per gas, and governance can change it. Raise the Hermes gas price if the base fee climbs above it.
 
-## Key derivation depends on the network
+## Use Ethereum style keys
 
-This is the part that catches relayer operators. Lumera networks that have the EVM upgrade use Ethereum style keys, and networks that do not use standard Cosmos keys.
+This is the part that catches relayer operators. Both Lumera networks now use Ethereum style keys since the EVM upgrade. Testnet switched on 2 July 2026 and mainnet on 19 November 2026.
 
-**Testnet, and any network after its EVM upgrade.** The Lumera chain entry needs the ethermint address type.
+**Mainnet and testnet.** The Lumera chain entry needs the ethermint address type.
 
 ```toml
 address_type = { derivation = 'ethermint', proto_type = { pk_type = '/cosmos.evm.crypto.v1.ethsecp256k1.PubKey' } }
@@ -47,10 +47,8 @@ address_type = { derivation = 'ethermint', proto_type = { pk_type = '/cosmos.evm
 
 Add the relayer's Lumera key with the Ethereum HD path `m/44'/60'/0'/0/0`. A key added with the default Cosmos path produces the wrong address and every transaction fails.
 
-**Mainnet today.** Mainnet runs `v1.12.0` and has not had the EVM upgrade yet. Use standard Cosmos key derivation with no `address_type` override.
-
 <Warning>
-  When mainnet gains the EVM with its upgrade, existing mainnet relayers must re-key to the ethermint derivation. Follow the official [relayer migration guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/relayer-migration.md) and see the [EVM upgrade page](/upgrades/evm-upgrade) for operator checklists.
+  Mainnet relayers set up before 19 November 2026 used standard Cosmos keys. Re-key them to the ethermint derivation and migrate the old key before 19 February 2027. Add the new key as shown above, then migrate the old one by following [EVM migration](/evm-migration).
 </Warning>
 
 ## Verify the setup
@@ -65,7 +63,7 @@ Once the chain entries are in place, use standard Hermes commands to health chec
   </Card>
 
   <Card title="EVM upgrade" icon="rocket" href="/upgrades/evm-upgrade">
-    What changes for relayers when a network gains the EVM.
+    What changed for relayers with the EVM upgrade.
   </Card>
 
   <Card title="Networks" icon="globe" href="/networks">

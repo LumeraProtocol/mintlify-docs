@@ -114,9 +114,7 @@ const dataSizeKb = Math.ceil(fileSizeBytes / 1024);
 const { amount } = await client.Blockchain.Action.getActionFee(dataSizeKb);
 ```
 
-<Warning>
-`Blockchain.Action.getAction()` throws on sdk-js 0.3.0, the current release. It decodes the action metadata as JSON, but the chain returns protobuf bytes. Read the action from the LCD route `/LumeraProtocol/lumera/action/v1/get_action/{actionId}` instead.
-</Warning>
+`Blockchain.Action.getAction()` decodes the protobuf action metadata from sdk-js 0.6.0, the current release. Older releases such as 0.3.0 throw on live actions. On those, read the action from the LCD route `/LumeraProtocol/lumera/action/v1/get_action/{actionId}` instead.
 
 Chain parameter queries are cached for 5 minutes.
 
@@ -124,10 +122,16 @@ Chain parameter queries are cached for 5 minutes.
 
 | Helper | Purpose |
 |---|---|
-| `getKeplrSigner(chainId)` | Signer from the Keplr extension with `signDirect`, `signAmino`, and `signArbitrary` |
+| `getKeplrSigner(chainId)` | `WalletSigner` from the Keplr extension. Always has `signArbitrary`, plus whichever of `signDirect` and `signAmino` Keplr supplies |
+| `getKeplrAminoSigner(chainId)` | Keplr signer that guarantees `signAmino` and omits `signDirect` |
 | `isKeplrAvailable()` | Whether the Keplr extension is present |
+| `getLeapSigner(chainId)` | `WalletSigner` from the Leap extension, with the same capabilities as the Keplr helper |
+| `getLeapAminoSigner(chainId)` | Leap signer that guarantees `signAmino` and omits `signDirect` |
+| `isLeapAvailable()` | Whether the Leap extension is present |
+| `isWalletSigner(signer)` | True when the signer has `signArbitrary` and at least one transaction mode |
+| `isUniversalSigner(signer)` | True when the signer has `signArbitrary`, `signDirect`, and `signAmino` |
 
-Keplr is the only browser wallet with an exported helper.
+From sdk-js 0.6.0 the browser helpers return `WalletSigner` instead of `UniversalSigner`. Check `signDirect` or `signAmino` before calling either directly, or use `isUniversalSigner` before passing the signer to code that needs both.
 
 ## LEP-1 helpers
 

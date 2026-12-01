@@ -1,19 +1,19 @@
 ---
 title: "EVM Migration"
 sidebarTitle: "EVM Migration"
-description: "Move your Lumera account to its EVM compatible address within three months of the mainnet upgrade to keep your staking."
+description: "Move your Lumera account to its EVM compatible address by 19 February 2027 to keep your staking."
 ---
 
-Lumera mainnet is upgrading to full EVM compatibility. The upgrade changes how account keys derive, which means your existing address is replaced by a new one derived from the same recovery phrase.
+Lumera mainnet upgraded to full EVM compatibility on 19 November 2026. The upgrade changed how account keys derive. Your existing address is replaced by a new one derived from the same recovery phrase.
 
 Migration moves everything you hold at the old address to the new one. It is free, it takes a few minutes, and there is a deadline.
 
 <Warning>
-  **The mainnet upgrade has been rescheduled. The new date is to be announced.** It was planned for block `6,715,000`. Mainnet passed that height on `v1.12.0` without upgrading, and no upgrade plan is on chain yet. Once the upgrade activates, you have three calendar months to migrate. [Network status and upgrades](/networks-status) carries the current versions and the queries behind them.
+  **The mainnet migration window closes on 19 February 2027 at 16:19 UTC.** It opened with the `v1.23.0` upgrade at block `7,912,500` on 19 November 2026. Governance can change the deadline, so confirm it on chain as shown in the questions below.
 </Warning>
 
 <Card title="Migrate in the Portal" icon="arrow-right" href="https://portal.lumera.io/lumera-mainnet-1">
-  Open the EVM Migration page in the Lumera Portal once the mainnet upgrade activates.
+  Open the EVM Migration page in the Lumera Portal.
 </Card>
 
 ## What happens if you do nothing
@@ -42,13 +42,13 @@ If you have anything staked, migrating inside the window is not optional.
   </Card>
 
   <Card title="You have three months" icon="clock">
-    The window opens at the upgrade block and closes three calendar months later. Testnet has run the same window since 2 July 2026.
+    The window opened at the upgrade block and closes three calendar months later. On mainnet that is 19 February 2027.
   </Card>
 </CardGroup>
 
 ## Why Lumera is doing this
 
-Lumera is adding a native Ethereum execution layer alongside the existing Cosmos layer. Both environments run on the same chain, share the same state, and share the same security.
+Lumera added a native Ethereum execution layer alongside the existing Cosmos layer. Both environments run on the same chain, share the same state, and share the same security.
 
 In practice that means MetaMask compatible accounts, full Ethereum JSON-RPC, Solidity and Vyper contracts, and precompiles that let EVM contracts call Lumera staking and SuperNode logic directly. Developers deploy with Hardhat, Foundry, or Remix without learning a new SDK. Wallets, indexers, and explorers built for EVM chains integrate without custom work.
 
@@ -62,13 +62,13 @@ Everyone holding a pre-upgrade account does. What differs is the path.
 
 | You are | What to do | Full guide |
 | --- | --- | --- |
-| A token holder | Migrate through the Portal wizard, the helper scripts, or the CLI | [Migration guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/migration.md) |
-| Holding many accounts | Use the bundled scripts, which add pre-flight checks and verification | [Helper scripts](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/migration-scripts.md) |
-| A validator operator | Plan a maintenance window, then migrate the operator key | [Validator guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/validator-migration.md) |
-| A SuperNode operator | Set `evm_key_name` and restart, or migrate first and let the daemon detect it | [SuperNode guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/supernode-migration.md) |
-| A Hermes relayer operator | Re-key Hermes with the new derivation path before migrating | [Relayer guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/relayer-migration.md) |
-| A node operator | Review the new EVM sections of `app.toml` | [Node config guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/node-evm-config-guide.md) |
-| Connecting MetaMask | Add the Lumera network and import your migrated account | [MetaMask guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/metamask-configuration.md) |
+| A token holder | Migrate through the Portal wizard, the helper scripts, or the CLI | [How to migrate](#how-to-migrate) |
+| Holding many accounts | Use the bundled scripts, which add pre-flight checks and verification | [Helper scripts](#helper-scripts) |
+| A validator operator | Plan a maintenance window, then migrate the operator key with `migrate-validator.sh` | [Helper scripts](#helper-scripts) |
+| A SuperNode operator | Set `evm_key_name` and restart, or migrate first and let the daemon detect it | [SuperNode configuration](/supernodes/operations) |
+| A Hermes relayer operator | Re-key Hermes with the new derivation path before migrating | [Relayer setup](/cross-chain/relayer-setup#use-ethereum-style-keys) |
+| A node operator | Review the new EVM sections of `app.toml` | [EVM upgrade](/upgrades/evm-upgrade#for-node-operators) |
+| Connecting MetaMask | Add the Lumera network and import your migrated account | [Connect MetaMask](/smart-contracts/connect-metamask) |
 
 ## How to migrate
 
@@ -92,7 +92,16 @@ Most people should use the Portal wizard. It handles both signatures and shows y
   </Step>
 </Steps>
 
-Prefer the command line, or migrating in bulk? The [migration guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/migration.md) covers the shell scripts and the raw `lumerad` path, including the offline four step ceremony for multisig accounts.
+### Helper scripts
+
+Prefer the command line, or migrating in bulk? The [`v1.23.0` release archive](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0) ships helper scripts in its `scripts/` folder.
+
+| Script | Use it for |
+| --- | --- |
+| `migrate-account.sh` | A single-signature legacy account |
+| `migrate-validator.sh` | A single-signature validator operator |
+| `migrate-multisig.sh` | A multisig account. It wraps the four `lumerad tx evmigration` steps `generate-proof-payload`, `sign-proof`, `combine-proof`, and `submit-proof` |
+| `migrate-batch.sh` | Many accounts in one run, with offline `report`, read-only `status`, and `execute` modes |
 
 ## What moves
 
@@ -111,17 +120,21 @@ For validators it additionally re-keys the operator address, every delegation po
 
 One account now works in both wallets. Keplr shows the bech32 form starting `lumera1`. MetaMask shows the hex form starting `0x`. Both point at the same funds.
 
-To use MetaMask, add the Lumera network and import the migrated account. The [MetaMask guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/metamask-configuration.md) has the network values and the full walkthrough.
+To use MetaMask, add the Lumera network and import the migrated account. [Connect MetaMask](/smart-contracts/connect-metamask) has the network values and the full walkthrough.
 
 ## Questions
 
 <AccordionGroup>
-  <Accordion title="Do I need to do anything before the upgrade?">
-    No. Nothing works differently until mainnet upgrades. If you want to rehearse, testnet has run the identical flow since 2 July 2026. The testnet window closes on 2 October 2026.
+  <Accordion title="When did the window open?">
+    The mainnet window opened at the `v1.23.0` upgrade on 19 November 2026. Testnet ran the same flow from 2 July 2026 until its window closed on 2 October 2026.
   </Accordion>
 
   <Accordion title="How do I find the exact deadline?">
-    The upgrade records it on chain as the `migration_end_time` parameter, three calendar months after the upgrade block time. Governance can change it. Once your network has upgraded, check it with `lumerad query evmigration params`.
+    The upgrade records it on chain as the `migration_end_time` parameter, a Unix timestamp three calendar months after the upgrade block time. On mainnet it is `1803053943`, which is 19 February 2027 at 16:19 UTC. Governance can change it. Check the live value with `lumerad query evmigration params` or the REST endpoint below.
+
+    ```bash
+    curl -s https://lcd.lumera.io/lumera/evmigration/params | jq .
+    ```
   </Accordion>
 
   <Accordion title="Does my recovery phrase change?">
@@ -129,7 +142,7 @@ To use MetaMask, add the Lumera network and import the migrated account. The [Me
   </Accordion>
 
   <Accordion title="What if I miss the window?">
-    Your liquid balance stays recoverable at the legacy address. Staking, delegations, unbonding, and rewards do not. They are permanently lost once the window closes, three calendar months after the upgrade.
+    Your liquid balance stays recoverable at the legacy address. Staking, delegations, unbonding, and rewards do not. They are permanently lost once the window closes on 19 February 2027.
   </Accordion>
 
   <Accordion title="Does migration cost anything?">
@@ -160,7 +173,7 @@ To use MetaMask, add the Lumera network and import the migrated account. The [Me
     Ask in the support channel. Fastest route to a human.
   </Card>
 
-  <Card title="What changed in v1.20.0" icon="file-code" href="/upgrades/evm-upgrade">
+  <Card title="What the EVM upgrade changed" icon="file-code" href="/upgrades/evm-upgrade">
     The technical release record, new modules, and the developer view.
   </Card>
 </CardGroup>

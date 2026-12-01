@@ -6,7 +6,7 @@ description: "Native chain features exposed to Solidity contracts at fixed addre
 
 Precompiles are contracts at fixed addresses that the chain implements natively instead of in EVM bytecode. Your Solidity code calls them like any other contract, and the chain runs the matching module logic directly. There is nothing to deploy, and the addresses never change.
 
-Lumera Protocol ships 11 static precompiles. Eight come from the standard Cosmos EVM v0.6.0 set. Three are custom precompiles that expose Lumera's own modules. The EVM is live on testnet (`lumera-testnet-2`) only. Mainnet runs `v1.12.0` and gains the EVM with its upgrade.
+Lumera Protocol ships 11 static precompiles. Eight come from the standard Cosmos EVM v0.6.4 set. Three are custom precompiles that expose Lumera's own modules. The EVM is live on mainnet (`lumera-mainnet-1`) and testnet (`lumera-testnet-2`).
 
 ## Address map
 
@@ -78,7 +78,7 @@ contract MyDApp {
 }
 ```
 
-The interfaces (`IAction.sol`, `ISupernode.sol`, `IWasm.sol`) live in [precompiles/solidity](https://github.com/LumeraProtocol/lumera/tree/master/precompiles/solidity) in the lumera repo, together with example contracts and a Hardhat test project. They are plain type-safe wrappers around calls to the fixed addresses.
+The interfaces (`IAction.sol`, `ISupernode.sol`, `IWasm.sol`) live in `precompiles/solidity` in the [`v1.23.0` source archive](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0), together with example contracts and a Hardhat test project. They are plain type-safe wrappers around calls to the fixed addresses.
 
 ## Gas
 

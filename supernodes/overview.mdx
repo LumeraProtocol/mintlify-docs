@@ -9,7 +9,7 @@ A SuperNode is a compute-intensive node that extends a Lumera Protocol validator
 Every SuperNode is paired with a validator but must run on a separate server. The SuperNode keeps its own account, keys, and stake delegation, and talks to the Lumera chain over gRPC. A full [video walkthrough of the setup](https://www.youtube.com/watch?v=5BW3NH0qXbU) is available on YouTube.
 
 <Note>
-Existing operators. The `v1.20.0` EVM upgrade changes account key derivation. On networks that have upgraded (testnet today), the daemon can migrate your account once `evm_key_name` is set in `config.yml`, or you can migrate first yourself. See the [EVM upgrade page](/upgrades/evm-upgrade).
+Existing operators. The EVM upgrade changed account key derivation, and both networks have upgraded. The daemon can migrate your account once `evm_key_name` is set in `config.yml`, or you can migrate first yourself. On mainnet you must migrate by 19 February 2027. See [EVM migration](/evm-migration).
 </Note>
 
 ## Services and rewards

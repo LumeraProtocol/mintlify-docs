@@ -95,7 +95,7 @@ grpcurl -plaintext \
 Port 4444 requires Lumera's secure handshake, so this snippet does not run as written. See [Connection](/api/grpc/supernode-service#connection).
 
 <Note>
-  Production clients should use a gRPC library (e.g., the [supernode Go SDK](https://github.com/LumeraProtocol/supernode/tree/master/sdk)) to open a real bidirectional stream and send file data as `DataChunk` messages before sending the `Metadata` message. The `grpcurl` snippet above illustrates the shape of the metadata message only.
+  Production clients should use a gRPC library (e.g., the [supernode Go SDK](https://pkg.go.dev/lumera.build/supernode/v2/sdk)) to open a real bidirectional stream and send file data as `DataChunk` messages before sending the `Metadata` message. The `grpcurl` snippet above illustrates the shape of the metadata message only.
 </Note>
 
 ---
@@ -189,7 +189,7 @@ The `SupernodeEventType` enum is shared by both `Register` and `Download`. Not e
 
 ## HTTP alternative
 
-`CascadeService` has no HTTP gateway. The SuperNode's own gateway on port 8002 exposes `SupernodeService` only, documented in [`docs/gateway.md`](https://github.com/LumeraProtocol/supernode/blob/master/docs/gateway.md). To move Cascade files over HTTP, use [SN-API](/api/sn-api).
+`CascadeService` has no HTTP gateway. The SuperNode's own gateway on port 8002 exposes `SupernodeService` only, documented in `docs/gateway.md` in the [SuperNode source archive](https://github.com/LumeraProtocol/supernode/releases/tag/v2.8.0). To move Cascade files over HTTP, use [SN-API](/api/sn-api).
 
 <Note>
   The HTTP gateway is useful for quick testing and browser-based tooling, but for production file transfers you should use the native gRPC streaming interface or the Go SDK. Streaming large files over the HTTP gateway may be subject to buffering and timeout constraints that the gRPC path avoids.

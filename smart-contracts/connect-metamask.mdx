@@ -6,7 +6,7 @@ description: "Add the Lumera EVM network to MetaMask and work with both address 
 
 MetaMask talks to Lumera through the Ethereum JSON-RPC endpoint that every EVM enabled node serves. This page gives you the network values, a manual setup walkthrough, account import for migrated keys, and fixes for the most common connection errors.
 
-The EVM is live on testnet (`lumera-testnet-2`) only. Mainnet gains the EVM with its upgrade, so point MetaMask at testnet for now. See the [EVM upgrade page](/upgrades/evm-upgrade) for what changes.
+The EVM is live on mainnet (`lumera-mainnet-1`) and testnet (`lumera-testnet-2`). Mainnet accounts created before the upgrade must migrate first. See [EVM migration](/evm-migration).
 
 ## Use the EVM endpoint, not the Cosmos endpoints
 
@@ -14,35 +14,56 @@ The EVM is live on testnet (`lumera-testnet-2`) only. Mainnet gains the EVM with
 The MetaMask RPC URL is not the same as the Keplr RPC URL. Keplr is a Cosmos wallet and talks to the LCD and CometBFT endpoints. MetaMask talks only to the EVM JSON-RPC endpoint, a separate service on a different port and URL. Pasting a Cosmos URL into MetaMask is the most common reason a connection fails with "could not fetch chain ID".
 </Warning>
 
-| Wallet | Protocol | Testnet URL |
-|---|---|---|
-| Keplr | Cosmos LCD/REST | `https://lumera-testnet-api.polkachu.com` |
-| Keplr | CometBFT RPC | `https://lumera-testnet-rpc.polkachu.com` |
-| MetaMask | EVM JSON-RPC | `https://evm-rpc.testnet.lumera.io` |
+| Wallet | Protocol | Mainnet URL | Testnet URL |
+|---|---|---|---|
+| Keplr | Cosmos LCD/REST | `https://lcd.lumera.io` | `https://lumera-testnet-api.polkachu.com` |
+| Keplr | CometBFT RPC | `https://rpc.lumera.io` | `https://lumera-testnet-rpc.polkachu.com` |
+| MetaMask | EVM JSON-RPC | `https://evm-rpc.lumera.io` | `https://evm-rpc.testnet.lumera.io` |
 
 Only the EVM JSON-RPC row belongs in a MetaMask network configuration. The Cosmos endpoints never answer `eth_chainId`, so MetaMask cannot use them.
 
 ## Network values
 
-Use these values to add Lumera testnet to MetaMask.
+Use these values to add Lumera to MetaMask.
 
-| Field | Value |
-|---|---|
-| Network name | A clear label such as `Lumera Testnet EVM` |
-| RPC URL | `https://evm-rpc.testnet.lumera.io` |
-| Chain ID | `76857769` |
-| Currency symbol | `LUME` |
-| Block explorer URL | Leave blank |
+<Tabs>
+  <Tab title="Mainnet">
+    | Field | Value |
+    |---|---|
+    | Network name | A clear label such as `Lumera Mainnet EVM` |
+    | RPC URL | `https://evm-rpc.lumera.io` |
+    | Chain ID | `76857769` |
+    | Currency symbol | `LUME` |
+    | Block explorer URL | Leave blank |
 
-The EVM chain ID `76857769` is the same on every Lumera network. JSON-RPC responses return it as hex `0x494c1a9`. The mainnet EVM endpoint is `https://evm-rpc.lumera.io` and starts answering once mainnet completes its EVM upgrade. If you run a node yourself, MetaMask on the same machine can use `http://localhost:8545`.
+    Verify the endpoint before adding it.
 
-Verify an endpoint before adding it.
+    ```bash
+    curl -H 'content-type: application/json' \
+      --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' \
+      https://evm-rpc.lumera.io
+    ```
+  </Tab>
+  <Tab title="Testnet">
+    | Field | Value |
+    |---|---|
+    | Network name | A clear label such as `Lumera Testnet EVM` |
+    | RPC URL | `https://evm-rpc.testnet.lumera.io` |
+    | Chain ID | `76857769` |
+    | Currency symbol | `LUME` |
+    | Block explorer URL | Leave blank |
 
-```bash
-curl -H 'content-type: application/json' \
-  --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' \
-  https://evm-rpc.testnet.lumera.io
-```
+    Verify the endpoint before adding it.
+
+    ```bash
+    curl -H 'content-type: application/json' \
+      --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' \
+      https://evm-rpc.testnet.lumera.io
+    ```
+  </Tab>
+</Tabs>
+
+The EVM chain ID `76857769` is the same on every Lumera network. JSON-RPC responses return it as hex `0x494c1a9`. Because the chain IDs match, give each network a distinct name in MetaMask. If you run a node yourself, MetaMask on the same machine can use `http://localhost:8545`.
 
 The response must include the chain ID in hex.
 
@@ -132,7 +153,7 @@ The endpoint likely has a DNS, TLS, or CORS problem. MetaMask rejects invalid HT
 
 ## Running your own public endpoint
 
-Exposing a node's EVM JSON-RPC over HTTPS needs a reverse proxy with TLS, CORS headers, and rate limiting. That setup is an operator task and lives in the [MetaMask configuration guide on GitHub](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/metamask-configuration.md), including nginx examples for hostname based and path based proxies plus WebSocket support.
+Exposing a node's EVM JSON-RPC over HTTPS needs a reverse proxy with TLS, CORS headers, and rate limiting. That setup is an operator task. Put the proxy in front of port 8545 for HTTP and port 8546 for WebSocket, and keep the node's own `[json-rpc]` rate limits on.
 
 ## Next steps
 
