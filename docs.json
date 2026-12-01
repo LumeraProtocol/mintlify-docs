@@ -310,7 +310,8 @@
               "api/actions",
               "api/supernodes",
               "api/lumescope",
-              "api/sn-api"
+              "api/sn-api",
+              "api/cascade-api"
             ]
           },
           {

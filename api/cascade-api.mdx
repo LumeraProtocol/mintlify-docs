@@ -1,0 +1,277 @@
+---
+title: "Cascade API reference"
+sidebarTitle: "Cascade API"
+description: "Store and retrieve Cascade files over HTTPS with an API key and no Lumera wallet."
+---
+
+The Cascade API is a hosted HTTPS gateway for Cascade on Lumera Protocol. You upload a file with an API key and get back an `action_id`. The gateway signs the transaction and pays the fee in `ulume` for you. Downloads are open and need no key.
+
+## When to use it
+
+| Path | Who signs and pays | Use it when |
+| --- | --- | --- |
+| Cascade API | The gateway | You want Cascade storage from any HTTP client, with no wallet |
+| [SDKs](/sdk/javascript) | You | The action must be created by your own address |
+| [SN-API](/api/sn-api) | You | You already registered the action on chain |
+
+<Note>
+  On chain, the creator of every action is the gateway's address, not yours. Every artifact is public, so anyone with the `action_id` can download it. Encrypt sensitive files before you upload. See [Store encrypted files on Cascade](/cascade/guides/encrypted-storage).
+</Note>
+
+## Base URL
+
+```text
+https://api.cascade.lumera.io
+```
+
+All endpoints use HTTPS and allow cross-origin requests. The interactive reference is at [`/docs`](https://api.cascade.lumera.io/docs). The OpenAPI 3.1 spec is at [`/openapi.yaml`](https://api.cascade.lumera.io/openapi.yaml).
+
+## Networks
+
+One set of endpoints serves both chains. Choose the chain per request with the `network` parameter.
+
+| `network` | Chain ID | Fees |
+| --- | --- | --- |
+| `testnet` (default) | `lumera-testnet-2` | Testnet LUME, no real value |
+| `mainnet` | `lumera-mainnet-1` | Real LUME, charged to your key's mainnet budget |
+
+- Pass it as a query parameter, such as `?network=mainnet`. Upload endpoints also accept a `network` form field.
+- Omitting it selects testnet.
+- An unknown value returns `400`. The gateway never falls back silently.
+- Mainnet downloads and receipts also have a path form, `/mainnet/download/{action_id}` and `/mainnet/receipt/{action_id}`. Use it wherever a URL gets text appended, such as an NFT `baseURI`.
+
+<Warning>
+  An `action_id` is unique only within its chain. Testnet action `20000` and mainnet action `20000` are unrelated. Store the `network` next to every `action_id`.
+</Warning>
+
+## Authentication
+
+Uploads and account endpoints need a bearer key. Reads are open.
+
+```text
+Authorization: Bearer <api-key>
+```
+
+Keys are issued per network. Each network has its own spending budget in `ulume` and an optional upload count cap. Spend on one network never counts against the other. A key can also carry an expiry.
+
+Request a key from the Lumera team on [Discord](https://discord.com/invite/lumeraprotocol). Say which networks you need and your expected volume. A mainnet key spends real LUME up to its budget, so keep it on your server.
+
+## Endpoints
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/upload` | Key | Store one file |
+| `POST` | `/upload/folder` | Key | Store a folder as one archive, or each file separately |
+| `GET` | `/download/{action_id}` | Open | Download a file |
+| `GET` | `/download/{action_id}/{path}` | Open | Download one file from an archive |
+| `GET` | `/receipt/{action_id}` | Open | Read the action's on-chain record |
+| `GET` | `/estimate` | Open | Quote the fee for one or more sizes |
+| `GET` | `/healthz` | Open | Check whether each network accepts uploads |
+| `GET` | `/files` | Key | Search the uploads made with your key |
+| `GET` | `/usage/summary` | Key | Read your key's budget, spend, and history |
+
+## Upload a file
+
+Send the file as `multipart/form-data` in a field named `file`.
+
+<CodeGroup>
+
+```bash cURL
+curl -sS -X POST \
+  -H "Authorization: Bearer $CASCADE_API_KEY" \
+  -F "file=@./report.pdf" \
+  "https://api.cascade.lumera.io/upload?network=testnet"
+```
+
+```javascript JavaScript
+const fd = new FormData();
+fd.append("file", file, file.name);
+
+const res = await fetch("https://api.cascade.lumera.io/upload?network=testnet", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${process.env.CASCADE_API_KEY}` },
+  body: fd,
+});
+const body = await res.json();
+if (!res.ok) throw new Error(`${body.error} (charged=${body.charged})`);
+```
+
+```python Python
+import os, requests
+
+with open("report.pdf", "rb") as f:
+    r = requests.post(
+        "https://api.cascade.lumera.io/upload",
+        params={"network": "testnet"},
+        headers={"Authorization": f"Bearer {os.environ['CASCADE_API_KEY']}"},
+        files={"file": f},
+        timeout=600,
+    )
+r.raise_for_status()
+body = r.json()
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "action_id": "90500",
+  "network": "testnet",
+  "chain_id": "lumera-testnet-2",
+  "download_url": "/download/90500",
+  "tx_hash": "7DC39253011923E7FA6C9CF8CE421286BEF51921DE5CF639FFAEDE2920126A23",
+  "block_height": 7402169,
+  "filename": "report.pdf",
+  "size_bytes": 248321,
+  "sha256": "c0a8822b2d25363674865a83c18dd71ce2ea3bbe19bb5ee029dfcd37bb90d0dc",
+  "fee_ulume": 17761
+}
+```
+
+`fee_ulume` is the real on-chain cost, the action fee plus gas. Optional form fields are `label`, free text you can search with `/files`, and `dedup=false`, which forces a new action.
+
+An upload typically takes 30 to 60 seconds. Set your client timeout to at least 120 seconds, and to tens of minutes for files over 100 MB.
+
+### Deduplication
+
+If the same bytes were already stored on the same network, the gateway returns the existing `action_id` with `"deduplicated": true`. You pay nothing. Deduplication is per network, so the first mainnet upload of a file is always a new action.
+
+### Failed uploads
+
+Every failed upload carries a `charged` field that says whether a fee was paid.
+
+| `charged` | Meaning | Action |
+| --- | --- | --- |
+| `no` | Nothing reached the chain | Retry safely |
+| `unknown` | A transaction was sent but not confirmed | Check `tx_hash` on [Lumera Portal](https://portal.lumera.io) before you retry |
+| `yes` | A fee was paid. `fee_ulume` says how much | A retry creates a new action and pays again |
+
+Once the fee is paid, the gateway finishes the upload even if your client disconnects. Retrying after a dropped connection returns the finished action as a free deduplication hit.
+
+## Upload a folder
+
+`POST /upload/folder` takes one repeated `files` part per file. Set each part's filename to the file's path inside the folder, not its base name. Send all other fields before the first `files` part.
+
+```bash
+curl -sS -X POST \
+  -H "Authorization: Bearer $CASCADE_API_KEY" \
+  -F "name=mycollection" \
+  -F "files=@./imgs/1.png;filename=imgs/1.png" \
+  -F "files=@./metadata/1.json;filename=metadata/1.json" \
+  "https://api.cascade.lumera.io/upload/folder?network=mainnet"
+```
+
+In a browser, use `fd.append("files", file, file.webkitRelativePath)`.
+
+| `mode` | Result | Limit |
+| --- | --- | --- |
+| `archive` (default) | One zip, one action, one fee. Each file stays addressable at `/download/{action_id}/{path}` | 10,000 files |
+| `individual` | One action and one fee per file | 100 files |
+
+An archive response includes `base_uri`, the URL prefix for every file in it. On mainnet it uses the path form.
+
+```text
+https://api.cascade.lumera.io/mainnet/download/238926/
+```
+
+### Use an archive as an NFT baseURI
+
+`tokenURI(n)` resolves to `baseURI + n`, so the `baseURI` must end in `/` and contain no query string. The `base_uri` field already meets both rules. A typical collection takes two uploads.
+
+1. Upload the images as one archive.
+2. Point each metadata file's `image` at `{base_uri}imgs/{n}.png` from step 1. Upload the metadata as a second archive and set its `base_uri` as the contract's `baseURI`.
+
+Name metadata files `1`, `2`, and so on if your contract expects no `.json` extension. Paths are kept verbatim.
+
+## Download a file
+
+Downloads need no key.
+
+<Tabs>
+  <Tab title="Mainnet">
+    ```bash
+    curl -sSL https://api.cascade.lumera.io/mainnet/download/238926 -o mainnet-probe.zip
+    curl -sSL https://api.cascade.lumera.io/mainnet/download/238926/probe.bin -o probe.bin
+    ```
+  </Tab>
+  <Tab title="Testnet">
+    ```bash
+    curl -sSL https://api.cascade.lumera.io/download/90500 -o e2e.txt
+    curl -sSL https://api.cascade.lumera.io/download/90501/imgs/1.png -o 1.png
+    ```
+  </Tab>
+</Tabs>
+
+- A cached artifact returns at once. A cold download takes about 30 seconds while SuperNodes reconstruct it.
+- Responses carry `Cache-Control: public, max-age=31536000, immutable`, because artifacts never change.
+- Files inside an archive are served `inline`, so images and JSON render in place.
+- A download right after an upload can return `503` with `Retry-After` until the action is finalized. Wait and retry.
+
+To know when an upload is ready, poll `GET /receipt/{action_id}` until `state` is `DONE`. The receipt is read from the chain and also lists the SuperNodes that hold the file.
+
+## Fees
+
+Lumera's `x/action` module prices each upload by size.
+
+```text
+fee = base_action_fee + fee_per_kbyte × ceil(bytes / 1024)
+```
+
+The transaction gas fee is added on top.
+
+| Parameter | Testnet | Mainnet |
+| --- | --- | --- |
+| `base_action_fee` | 10,000 ulume | 30,000 ulume |
+| `fee_per_kbyte` | 10 ulume | 10 ulume |
+| Action fee for 1 MiB | 20,240 ulume | 40,240 ulume |
+
+Governance can change these parameters. `GET /estimate` quotes from the live values and adds a 10,000 ulume gas allowance, so the real charge is usually lower.
+
+```bash
+curl -s "https://api.cascade.lumera.io/estimate?bytes=1048576&network=mainnet"
+```
+
+An archive pays the base fee once. Storing 5,000 files individually on mainnet pays it 5,000 times, which is 150 LUME in base fees alone.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Request body | 1000 MB, including multipart framing |
+| Files per archive | 10,000 |
+| Files per `individual` request | 100 |
+| Concurrency | One upload at a time per network. Testnet and mainnet do not block each other |
+| Archive entry path | Relative only. Characters outside `[A-Za-z0-9._-]` become `_` |
+
+## Errors
+
+JSON errors always include `error` and often `hint`. Upload errors also include `charged`.
+
+| Status | Cause |
+| --- | --- |
+| `400` | Malformed request, unknown `network`, invalid `action_id`, or body over 1000 MB |
+| `401` | Missing, wrong, or expired key, or its allowance on that network is used up |
+| `403` | Key not enabled for that network, or the upload would exceed its budget. Nothing is charged |
+| `404` | No such entry in the archive, or the action is not an archive |
+| `502` | The chain or the SuperNodes failed. Check `charged` |
+| `503` | Not finalized yet, or uploads to that network are unavailable. Check `/healthz` |
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Interactive reference" icon="flask" href="https://api.cascade.lumera.io/docs">
+    Try every endpoint in the browser.
+  </Card>
+
+  <Card title="How Cascade works" icon="diagram-project" href="/cascade/how-cascade-works">
+    The upload and registration flow behind the gateway.
+  </Card>
+
+  <Card title="JavaScript SDK" icon="js" href="/sdk/javascript">
+    Sign and pay with your own wallet.
+  </Card>
+
+  <Card title="Encrypted storage" icon="lock" href="/cascade/guides/encrypted-storage">
+    Encrypt files before you store them.
+  </Card>
+</CardGroup>

@@ -1,10 +1,10 @@
 ---
 title: "Lumera REST API overview"
 sidebarTitle: "Overview"
-description: "Learn the base URLs, authentication model, and response format for the LumeScope, LCD, and SN-API REST surfaces."
+description: "Learn the base URLs, authentication model, and response format for the LumeScope, LCD, SN-API, and Cascade API REST surfaces."
 ---
 
-Lumera Protocol gives you three complementary REST API surfaces. The **Lumera LCD** endpoint speaks directly to the chain. Use it to query state and broadcast transactions with no middleware in the way. **LumeScope** sits in front of the network as a neutral, read-only aggregator. It decodes Action metadata for Cascade and Sense, tracks SuperNode hardware metrics, and assembles network-wide statistics. Your application does not have to reconstruct that data from raw chain state. **SN-API** is the HTTP gateway in front of the SuperNode network and carries Cascade file transfers. All three return JSON. LCD and LumeScope need no authentication for reads; SN-API uploads and private downloads require an ADR-036 signature.
+Lumera Protocol gives you four complementary REST API surfaces. The **Lumera LCD** endpoint speaks directly to the chain. Use it to query state and broadcast transactions with no middleware in the way. **LumeScope** sits in front of the network as a neutral, read-only aggregator. It decodes Action metadata for Cascade and Sense, tracks SuperNode hardware metrics, and assembles network-wide statistics. Your application does not have to reconstruct that data from raw chain state. **SN-API** is the HTTP gateway in front of the SuperNode network and carries Cascade file transfers. The **Cascade API** stores files on Cascade for you and pays the fee, so you need no wallet. All four return JSON. LCD and LumeScope need no authentication for reads. SN-API uploads and private downloads require an ADR-036 signature. Cascade API uploads require an API key.
 
 ## API surfaces
 
@@ -13,6 +13,8 @@ Lumera Protocol gives you three complementary REST API surfaces. The **Lumera LC
 **LumeScope API** is a purpose-built aggregator that decodes, stores, and serves Lumera-specific data in developer-friendly shapes. It is the recommended starting point for application developers who want paginated Action lists, decoded metadata, and SuperNode health without writing their own chain-indexing logic.
 
 **SN-API** is the HTTP gateway that fronts the SuperNode network for Cascade uploads and downloads. The JavaScript and Rust SDKs call it for you. Call it directly when you already hold an on-chain action ID and an upload signature. The direct SuperNode gRPC service is a separate, lower-level path documented in the [CascadeService reference](/api/grpc/cascade-service).
+
+**Cascade API** is a hosted gateway that registers the action, pays the fee, and stores the file in one HTTPS request. Use it when you want Cascade storage without running a wallet. It serves both networks from `https://api.cascade.lumera.io` and selects the chain with a `network` parameter. See the [Cascade API reference](/api/cascade-api).
 
 ## Base URLs
 
@@ -67,6 +69,13 @@ For example, on mainnet browse to `https://lumescope.lumera.io/docs` to open the
     href="/api/sn-api"
   >
     Upload and download Cascade files through the SuperNode HTTP gateway.
+  </Card>
+  <Card
+    title="Cascade API"
+    icon="cloud-arrow-up"
+    href="/api/cascade-api"
+  >
+    Store files on Cascade with an API key. The gateway signs and pays.
   </Card>
 </CardGroup>
 
