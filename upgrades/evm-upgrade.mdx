@@ -55,7 +55,7 @@ After migration one account works in both wallets. Keplr shows the bech32 form s
 
 The release adds several EVM sections to `app.toml`, covering `[evm]`, `[evm.mempool]`, `[json-rpc]`, and rate limiting. Nodes on an EVM release fill in missing sections automatically on first start.
 
-Mainnet rejects the `debug`, `personal`, and `admin` JSON-RPC namespaces. Public RPC operators should review the [node config guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/node-evm-config-guide.md) and the [tuning guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/tune-guide.md) for parameter sizing.
+Mainnet rejects the `debug`, `personal`, and `admin` JSON-RPC namespaces. Public RPC operators should review the `[json-rpc]` section and its rate limits before exposing the endpoint. [Connect MetaMask](/smart-contracts/connect-metamask) covers the CORS settings that browser wallets need.
 
 `v1.23.0` ships `libwasmvm` v3.0.8. Install the bundled `libwasmvm.x86_64.so` into `/usr/lib` next to `lumerad`. See [validator operations](/validators/mainnet/operations) for how to stage future upgrades in Cosmovisor.
 

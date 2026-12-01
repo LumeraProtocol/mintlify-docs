@@ -37,7 +37,7 @@ The `currentState` field in query results uses these values.
 
 ## Solidity interface
 
-The interface below comes from [`ISupernode.sol`](https://github.com/LumeraProtocol/lumera/blob/master/precompiles/solidity/contracts/interfaces/ISupernode.sol) in the lumera repo.
+The interface below comes from `precompiles/solidity/contracts/interfaces/ISupernode.sol` in the [`v1.23.0` source archive](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0).
 
 ```solidity ISupernode.sol
 // SPDX-License-Identifier: MIT
@@ -199,7 +199,7 @@ for (const node of nodes) {
 - **Pagination.** `listSuperNodes` caps at 100 results per call. A larger `limit` is silently capped, so page with `offset`.
 - **Gas.** Calls meter gas from the underlying Cosmos gas usage converted to EVM gas units. Reads through `eth_call` are free.
 
-The Go implementation lives in [precompiles/supernode](https://github.com/LumeraProtocol/lumera/tree/master/precompiles/supernode), with a full reference in the [supernode precompile doc](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/precompiles/supernode-precompile.md).
+The Go implementation lives in `precompiles/supernode` in the [`v1.23.0` source archive](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0).
 
 ## Next steps
 

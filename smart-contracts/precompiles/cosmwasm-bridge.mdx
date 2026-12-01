@@ -28,11 +28,9 @@ Phase 1 supports non-payable calls in both directions.
 - The reentrancy guard enforces a maximum call depth of 1, so a call cannot cross the boundary twice (no EVM to Wasm to EVM chains).
 - Every CosmWasm to EVM call is capped at 3,000,000 gas or the remaining gas, whichever is smaller.
 
-The [wasm precompile doc](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/precompiles/wasm-precompile.md) in the lumera repo tracks the phase roadmap beyond this.
-
 ## EVM to CosmWasm
 
-The interface below comes from [`IWasm.sol`](https://github.com/LumeraProtocol/lumera/blob/master/precompiles/solidity/contracts/interfaces/IWasm.sol) in the lumera repo.
+The interface below comes from `precompiles/solidity/contracts/interfaces/IWasm.sol` in the [`v1.23.0` source archive](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0).
 
 ```solidity IWasm.sol
 // SPDX-License-Identifier: MIT
@@ -158,7 +156,7 @@ An `evm_account` query returns basic account info for any EVM address.
 - **Gas.** Both runtimes settle in Cosmos SDK gas. An EVM to Wasm call deducts the consumed Cosmos gas from the calling contract's gas. A Wasm to EVM call charges the EVM gas used back to the wasm context, capped at 3,000,000 per call.
 - **Events.** Successful `execute` calls emit a `WasmExecuted` EVM log with the caller, the target contract address, and the raw response.
 
-The implementation lives in [precompiles/wasm](https://github.com/LumeraProtocol/lumera/tree/master/precompiles/wasm), [precompiles/crossruntime](https://github.com/LumeraProtocol/lumera/tree/master/precompiles/crossruntime), and `app/wasm_evm_plugin.go` in the lumera repo.
+The implementation lives in `precompiles/wasm`, `precompiles/crossruntime`, and `app/wasm_evm_plugin.go` in the [`v1.23.0` source archive](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0).
 
 ## Next steps
 

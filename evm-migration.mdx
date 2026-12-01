@@ -62,13 +62,13 @@ Everyone holding a pre-upgrade account does. What differs is the path.
 
 | You are | What to do | Full guide |
 | --- | --- | --- |
-| A token holder | Migrate through the Portal wizard, the helper scripts, or the CLI | [Migration guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/migration.md) |
-| Holding many accounts | Use the bundled scripts, which add pre-flight checks and verification | [Helper scripts](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/migration-scripts.md) |
-| A validator operator | Plan a maintenance window, then migrate the operator key | [Validator guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/validator-migration.md) |
-| A SuperNode operator | Set `evm_key_name` and restart, or migrate first and let the daemon detect it | [SuperNode guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/supernode-migration.md) |
-| A Hermes relayer operator | Re-key Hermes with the new derivation path before migrating | [Relayer guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/relayer-migration.md) |
-| A node operator | Review the new EVM sections of `app.toml` | [Node config guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/node-evm-config-guide.md) |
-| Connecting MetaMask | Add the Lumera network and import your migrated account | [MetaMask guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/metamask-configuration.md) |
+| A token holder | Migrate through the Portal wizard, the helper scripts, or the CLI | [How to migrate](#how-to-migrate) |
+| Holding many accounts | Use the bundled scripts, which add pre-flight checks and verification | [Helper scripts](#helper-scripts) |
+| A validator operator | Plan a maintenance window, then migrate the operator key with `migrate-validator.sh` | [Helper scripts](#helper-scripts) |
+| A SuperNode operator | Set `evm_key_name` and restart, or migrate first and let the daemon detect it | [SuperNode configuration](/supernodes/operations) |
+| A Hermes relayer operator | Re-key Hermes with the new derivation path before migrating | [Relayer setup](/cross-chain/relayer-setup#use-ethereum-style-keys) |
+| A node operator | Review the new EVM sections of `app.toml` | [EVM upgrade](/upgrades/evm-upgrade#for-node-operators) |
+| Connecting MetaMask | Add the Lumera network and import your migrated account | [Connect MetaMask](/smart-contracts/connect-metamask) |
 
 ## How to migrate
 
@@ -92,7 +92,16 @@ Most people should use the Portal wizard. It handles both signatures and shows y
   </Step>
 </Steps>
 
-Prefer the command line, or migrating in bulk? The [migration guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/migration.md) covers the shell scripts and the raw `lumerad` path, including the offline four step ceremony for multisig accounts.
+### Helper scripts
+
+Prefer the command line, or migrating in bulk? The [`v1.23.0` release archive](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0) ships helper scripts in its `scripts/` folder.
+
+| Script | Use it for |
+| --- | --- |
+| `migrate-account.sh` | A single-signature legacy account |
+| `migrate-validator.sh` | A single-signature validator operator |
+| `migrate-multisig.sh` | A multisig account. It wraps the four `lumerad tx evmigration` steps `generate-proof-payload`, `sign-proof`, `combine-proof`, and `submit-proof` |
+| `migrate-batch.sh` | Many accounts in one run, with offline `report`, read-only `status`, and `execute` modes |
 
 ## What moves
 
@@ -111,7 +120,7 @@ For validators it additionally re-keys the operator address, every delegation po
 
 One account now works in both wallets. Keplr shows the bech32 form starting `lumera1`. MetaMask shows the hex form starting `0x`. Both point at the same funds.
 
-To use MetaMask, add the Lumera network and import the migrated account. The [MetaMask guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/metamask-configuration.md) has the network values and the full walkthrough.
+To use MetaMask, add the Lumera network and import the migrated account. [Connect MetaMask](/smart-contracts/connect-metamask) has the network values and the full walkthrough.
 
 ## Questions
 

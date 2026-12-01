@@ -152,7 +152,7 @@ curl -s -X POST https://evm-rpc.testnet.lumera.io \
 
 ### MetaMask shows the wrong chain ID
 
-Confirm the MetaMask network uses chain ID `76857769`. If you run your own node and upgraded it from a pre-EVM binary, the config migration adds the `[evm]` section to `app.toml` automatically on first startup. The node configuration details live in the [EVM user guides on GitHub](https://github.com/LumeraProtocol/lumera/tree/master/docs/evm-integration/user-guides).
+Confirm the MetaMask network uses chain ID `76857769`. If you run your own node and upgraded it from a binary without the EVM, the config migration adds the `[evm]` section to `app.toml` automatically on first startup. The [EVM upgrade page](/upgrades/evm-upgrade#for-node-operators) lists the new node configuration sections.
 
 ### Transaction fails with "nonce too low"
 

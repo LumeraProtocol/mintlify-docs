@@ -36,7 +36,7 @@ Two edge cases are handled cleanly.
 
 ## Proportional distribution
 
-The pool distributes to eligible SuperNodes in proportion to the Cascade data each one retains. The weight metric is `cascade_kademlia_db_bytes`, the number of bytes a SuperNode holds in its Cascade Kademlia store. SuperNodes report this metric through LEP-4, the Lumera Enhancement Proposal that defines self-reported node metrics. See the [LEP repository](https://github.com/LumeraProtocol/lumera/tree/master/docs/leps) for the proposal texts.
+The pool distributes to eligible SuperNodes in proportion to the Cascade data each one retains. The weight metric is `cascade_kademlia_db_bytes`, the number of bytes a SuperNode holds in its Cascade Kademlia store. SuperNodes report this metric through LEP-4, the Lumera Enhancement Proposal that defines self-reported node metrics. Published proposal texts live in the [LEP repository](https://github.com/LumeraProtocol/lumera-enhancement-proposals).
 
 ```text
 payout = pool_balance * (your_retained_bytes / total_eligible_bytes)

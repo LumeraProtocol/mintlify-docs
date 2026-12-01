@@ -48,7 +48,7 @@ address_type = { derivation = 'ethermint', proto_type = { pk_type = '/cosmos.evm
 Add the relayer's Lumera key with the Ethereum HD path `m/44'/60'/0'/0/0`. A key added with the default Cosmos path produces the wrong address and every transaction fails.
 
 <Warning>
-  Mainnet relayers set up before 19 November 2026 used standard Cosmos keys. Re-key them to the ethermint derivation and migrate the old key before 19 February 2027. Follow the official [relayer migration guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/relayer-migration.md) and see the [EVM upgrade page](/upgrades/evm-upgrade) for operator checklists.
+  Mainnet relayers set up before 19 November 2026 used standard Cosmos keys. Re-key them to the ethermint derivation and migrate the old key before 19 February 2027. Add the new key as shown above, then migrate the old one by following [EVM migration](/evm-migration).
 </Warning>
 
 ## Verify the setup

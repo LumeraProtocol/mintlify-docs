@@ -49,7 +49,7 @@ The `actionType` field uses `1` for Sense and `2` for Cascade.
 
 ## Solidity interface
 
-The interface below comes from [`IAction.sol`](https://github.com/LumeraProtocol/lumera/blob/master/precompiles/solidity/contracts/interfaces/IAction.sol) in the lumera repo.
+The interface below comes from `precompiles/solidity/contracts/interfaces/IAction.sol` in the [`v1.23.0` source archive](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0).
 
 ```solidity IAction.sol
 // SPDX-License-Identifier: MIT
@@ -290,7 +290,7 @@ Transaction methods work the same way with a signer attached.
 - **Events.** The precompile emits `ActionRequested`, `ActionFinalized`, and `ActionApproved` as EVM logs, so standard event subscriptions work.
 - **Gas.** Calls meter gas from the underlying Cosmos gas usage converted to EVM gas units.
 
-The Go implementation lives in [precompiles/action](https://github.com/LumeraProtocol/lumera/tree/master/precompiles/action), with a full reference in the [action precompile doc](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/precompiles/action-precompile.md).
+The Go implementation lives in `precompiles/action` in the [`v1.23.0` source archive](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0).
 
 ## Next steps
 

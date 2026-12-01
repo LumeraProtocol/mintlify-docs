@@ -153,7 +153,7 @@ The endpoint likely has a DNS, TLS, or CORS problem. MetaMask rejects invalid HT
 
 ## Running your own public endpoint
 
-Exposing a node's EVM JSON-RPC over HTTPS needs a reverse proxy with TLS, CORS headers, and rate limiting. That setup is an operator task and lives in the [MetaMask configuration guide on GitHub](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/metamask-configuration.md), including nginx examples for hostname based and path based proxies plus WebSocket support.
+Exposing a node's EVM JSON-RPC over HTTPS needs a reverse proxy with TLS, CORS headers, and rate limiting. That setup is an operator task. Put the proxy in front of port 8545 for HTTP and port 8546 for WebSocket, and keep the node's own `[json-rpc]` rate limits on.
 
 ## Next steps
 
