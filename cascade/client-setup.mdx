@@ -172,7 +172,7 @@ interface LumeraClientConfig {
 }
 ```
 
-Set `gasPrice` to `0.025ulume`. That is the minimum gas price on both networks.
+The SDK defaults `gasPrice` to `0.025ulume`. The fee market floor on both networks is `0.0005ulume`, so the default leaves room if the base fee rises. You can set a lower price down to the current base fee.
 
 ### Presets
 

@@ -170,7 +170,7 @@ const { amount } = await client.Blockchain.Action.getActionFee(fileSizeKb);
 
 The fee is locked in escrow at registration and released when the Action settles, following [the action lifecycle](#the-action-lifecycle). On mainnet, 98% of each fee pays the SuperNodes that served the Action and 2% goes to the foundation. If the Action expires before finalization, the chain refunds the full fee. Storage is paid once, with no recurring charges, and reads are not metered by the protocol.
 
-The service fee is separate from the gas fee charged on every transaction. The minimum gas price is `0.025ulume`. See [Networks](/networks) for chain parameters and [Protocol revenue](/protocol-revenue) for how fees flow through the network.
+The service fee is separate from the gas fee charged on every transaction. The fee market sets a minimum gas price of `0.0005ulume`, and the base fee rises above it when blocks fill. Governance can change these parameters. See [Networks](/networks) for chain parameters and [Protocol revenue](/protocol-revenue) for how fees flow through the network.
 
 ## Next steps
 

@@ -18,7 +18,7 @@ Add a chain entry for Lumera to your Hermes config with these values. The counte
     | RPC | `https://rpc.lumera.io` |
     | gRPC | `https://grpc.lumera.io` |
     | Account prefix | `lumera` |
-    | Gas price | `0.025ulume` |
+    | Gas price | `0.0005ulume` |
 
     The official mainnet RPC can be intermittent. A community alternative is `https://lumera-rpc.polkachu.com`.
   </Tab>
@@ -29,11 +29,11 @@ Add a chain entry for Lumera to your Hermes config with these values. The counte
     | RPC | `https://lumera-testnet-rpc.polkachu.com` |
     | gRPC | `grpc.testnet.lumera.io:443` |
     | Account prefix | `lumera` |
-    | Gas price | `0.025ulume` |
+    | Gas price | `0.0005ulume` |
   </Tab>
 </Tabs>
 
-Fund the relayer's Lumera key with `ulume` to pay for packet delivery. The minimum gas price on Lumera is `0.025ulume`, and governance can change it.
+Fund the relayer's Lumera key with `ulume` to pay for packet delivery. The fee market floor on Lumera is `0.0005ulume` per gas, and governance can change it. Raise the Hermes gas price if the base fee climbs above it.
 
 ## Use Ethereum style keys
 

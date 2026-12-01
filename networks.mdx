@@ -65,7 +65,7 @@ Select a network below to view its chain parameters, genesis file, seed nodes, a
     | --- | --- |
     | **Chain ID** | `lumera-mainnet-1` |
     | **Native denom** | `ulume` |
-    | **Minimum gas price** | `0.025ulume` |
+    | **Minimum gas price** | `0.0005ulume` (fee market floor, governance can change it) |
     | **Explorer** | [Lumera Portal](https://portal.lumera.io/lumera-mainnet-1) |
 
     ### Genesis File
@@ -94,10 +94,10 @@ Select a network below to view its chain parameters, genesis file, seed nodes, a
 
     ### Minimum Gas Price
 
-    Set the minimum accepted gas price in `~/.lumera/config/app.toml`:
+    Set the minimum accepted gas price in `~/.lumera/config/app.toml`. Match the fee market floor so your node accepts transactions priced at it, including those from SuperNodes.
 
     ```toml
-    minimum-gas-prices = "0.025ulume"
+    minimum-gas-prices = "0.0005ulume"
     ```
 
     ### Quick Configuration
@@ -115,7 +115,7 @@ Select a network below to view its chain parameters, genesis file, seed nodes, a
       ~/.lumera/config/config.toml
     
     # Set gas price in app.toml
-    sed -i 's/minimum-gas-prices = ""/minimum-gas-prices = "0.025ulume"/' \
+    sed -i 's/minimum-gas-prices = ""/minimum-gas-prices = "0.0005ulume"/' \
       ~/.lumera/config/app.toml
     
     # Start the node
@@ -135,7 +135,7 @@ Select a network below to view its chain parameters, genesis file, seed nodes, a
     | --- | --- |
     | **Chain ID** | `lumera-testnet-2` |
     | **Native denom** | `ulume` |
-    | **Minimum gas price** | `0.025ulume` |
+    | **Minimum gas price** | `0.0005ulume` (fee market floor, governance can change it) |
     | **Explorer** | [Lumera Portal](https://portal.testnet.lumera.io/lumera-testnet-2) |
     | **Faucet** | [Portal faucet](https://portal.testnet.lumera.io/lumera-testnet-2/faucet) |
 
@@ -166,10 +166,10 @@ Select a network below to view its chain parameters, genesis file, seed nodes, a
 
     ### Minimum Gas Price
 
-    Set the minimum accepted gas price in `~/.lumera/config/app.toml`:
+    Set the minimum accepted gas price in `~/.lumera/config/app.toml`. Match the fee market floor so your node accepts transactions priced at it, including those from SuperNodes.
 
     ```toml
-    minimum-gas-prices = "0.025ulume"
+    minimum-gas-prices = "0.0005ulume"
     ```
 
     ### Quick Configuration
@@ -187,7 +187,7 @@ Select a network below to view its chain parameters, genesis file, seed nodes, a
       https://snapshots.lumera.io/testnet/addrbook.json
     
     # Set gas price in app.toml
-    sed -i 's/minimum-gas-prices = ""/minimum-gas-prices = "0.025ulume"/' \
+    sed -i 's/minimum-gas-prices = ""/minimum-gas-prices = "0.0005ulume"/' \
       ~/.lumera/config/app.toml
     
     # Start the node

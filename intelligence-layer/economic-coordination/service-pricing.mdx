@@ -36,7 +36,7 @@ This is the general rule behind Protocol pricing. Fees track the obligation crea
 
 **Included.** Encoding, distribution across the SuperNode mesh, verification at finalization, and the contribution to long-term retention funding. For Cascade, retrieval is not separately metered.
 
-**Excluded.** The transaction fee that gets your registration into a block. That is gas, it is paid at the network minimum gas price, currently `0.025ulume`, and it is not refundable if the action later fails.
+**Excluded.** The transaction fee that gets your registration into a block. That is gas. It is paid at or above the current base fee, with a floor of `0.0005ulume` per gas that governance can change. It is not refundable if the action later fails.
 
 ## One payment, not a subscription
 

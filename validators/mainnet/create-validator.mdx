@@ -143,7 +143,7 @@ lumerad tx staking create-validator ~/validator.json \
 A successful broadcast returns `code: 0`. Any non-zero `code` means the transaction was rejected. The `raw_log` field explains why.
 
 <Warning>
-The commonly cited `--fees=5000ulume` is often rejected with `insufficient fees`. Use `10000ulume` or higher. You can also let the node compute the fee. Replace `--fees` with `--gas-prices=0.025ulume`.
+If the transaction fails with `insufficient fees`, the fee is below the current base fee. Raise `--fees`, or let the node compute the fee. Replace `--fees` with `--gas-prices=0.0005ulume`, or a higher price if the base fee has risen.
 </Warning>
 
 ## Step 5. Verify

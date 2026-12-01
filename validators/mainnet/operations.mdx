@@ -295,7 +295,7 @@ Routine maintenance.
 | `error while loading shared libraries: libwasmvm.x86_64.so` | The CosmWasm library is missing or stale. Copy `libwasmvm.x86_64.so` from the extracted release to `/usr/lib` and run `sudo ldconfig`. |
 | `upgrade plan "vX.Y.Z" is scheduled at height N but not registered in this binary` | Your binary is older than the chain. Install the latest release. This panic happens before the SDK reads `--unsafe-skip-upgrades`, so that flag will not get you past it. |
 | Keyring command hangs on a headless server | The `os` backend has no daemon. Use `lumerad config set client keyring-backend file --skip-validate`. |
-| `insufficient fees; got 5000ulume` | Raise the fee to `--fees=10000ulume`, or use `--gas-prices=0.025ulume`. |
+| `insufficient fees` | The fee is below the current base fee. Raise `--fees`, or replace it with `--gas-prices` set at or above the base fee from `/cosmos/evm/feemarket/v1/base_fee`. |
 | `create-validator` rejects `--amount` or `--pubkey` | Cosmos SDK v0.50 requires a JSON file. See [create validator](/validators/mainnet/create-validator). |
 | Zero peers right after start | Normal for 2 to 3 minutes. If it persists, read the logs before changing your firewall. |
 | `Couldn't connect to any seeds` or `Error dialing seed ... connection refused` | The seed node is down. `connection refused` is the remote host rejecting you, so this is not your firewall. Stop the node, run `curl -fsSL -o ~/.lumera/config/addrbook.json https://snapshots.polkachu.com/addrbook/lumera/addrbook.json`, then start it. A running node rewrites `addrbook.json` from memory, so it has to be stopped first. |

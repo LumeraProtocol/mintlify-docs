@@ -126,7 +126,7 @@ jq -r .chain_id ~/.lumera/config/genesis.json
 Set the minimum gas price.
 
 ```bash
-sed -i "s|^minimum-gas-prices *=.*|minimum-gas-prices = \"0.025ulume\"|" "$HOME/.lumera/config/app.toml"
+sed -i "s|^minimum-gas-prices *=.*|minimum-gas-prices = \"0.0005ulume\"|" "$HOME/.lumera/config/app.toml"
 ```
 
 Testnet has no seed node. Load the address book that Lumera's snapshot service keeps current, so a new node has peers to dial:

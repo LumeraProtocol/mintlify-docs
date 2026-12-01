@@ -225,7 +225,7 @@ If `passphrase_plain` is set it takes precedence over the other two. Leave it em
 | `gas_adjustment_multiplier` | Optional. Per-retry multiplier after an out-of-gas error, default `1.3` |
 | `gas_adjustment_max_attempts` | Optional. Retries on out of gas, default `3`, capped at `10` |
 | `gas_padding` | Optional. Flat gas added to the estimate, default `50000` |
-| `gas_price` | Optional. `0.025` or `0.025ulume`, default `0.025` |
+| `gas_price` | Optional. A value such as `0.0005` or `0.0005ulume`. Default `0.0005` from v2.8.0, `0.025` in earlier releases. Set it higher if the chain base fee rises above the default |
 | `fee_denom` | Optional. Fee coin denom, default `ulume` |
 
 ### raptorq section
