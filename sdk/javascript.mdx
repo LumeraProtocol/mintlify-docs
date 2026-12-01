@@ -92,7 +92,7 @@ export const LUMERA_CHAIN_INFO = {
 
 <Tabs>
   <Tab title="Keplr">
-    `getKeplrSigner` returns a signer with `signDirect`, `signAmino`, and `signArbitrary` already wired up.
+    `getKeplrSigner` returns a `WalletSigner` with `signArbitrary` wired up. It exposes `signDirect` and `signAmino` only when Keplr supplies them, and the SDK transaction methods pick the available mode for you.
 
     ```ts keplr-client.ts
     import {
@@ -248,9 +248,7 @@ const { action } = await res.json();
 console.log("State:", action.state);
 ```
 
-<Warning>
-Do not use `client.Blockchain.Action.getAction()` on sdk-js 0.3.0. It parses the action metadata as JSON, but the chain stores it as protobuf bytes, so the call throws on every live action. Query the LCD route above until a release fixes it.
-</Warning>
+From sdk-js 0.6.0 you can also call `client.Blockchain.Action.getAction(actionId)`, which decodes the protobuf metadata. Older releases such as 0.3.0 parse it as JSON and throw on live actions, so use the LCD route on those.
 
 The state starts at `PENDING` after registration. It moves to `PROCESSING` while SuperNodes encode and distribute the file, then ends at `DONE`. An upload still unfinalized at its `expirationTime` ends at `EXPIRED` and the escrowed fee is refunded.
 

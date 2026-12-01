@@ -48,16 +48,16 @@ The ICA address on Lumera has no user-held private key. The controller chain con
 The [Go SDK](/sdk/go) provides helpers for ICA-based Cascade.
 
 ```go
-import "github.com/LumeraProtocol/sdk-go/client"
+import "lumera.build/sdk-go/ica"
 
 // Pack a MsgRequestAction for ICA submission
-packedMsg := client.PackRequestForICA(msg)
+packedMsg, err := ica.PackRequestForICA(msg)
 
 // Pack a MsgApproveAction for ICA submission
-packedApprove := client.PackApproveForICA(approveMsg)
+packedApprove, err := ica.PackApproveForICA(approveMsg)
 
 // Extract action IDs from the IBC acknowledgement
-actionIDs := client.ExtractRequestActionIDsFromAck(ackData)
+actionIDs, err := ica.ExtractRequestActionIDsFromAck(ackData)
 ```
 
 Configure the SDK client for ICA.

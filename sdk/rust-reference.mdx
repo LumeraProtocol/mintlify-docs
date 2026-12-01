@@ -9,7 +9,7 @@ This page lists the public surface of the Rust SDK, `lumera-sdk-rs`. For a guide
 The crate is [`lumera-sdk-rs`](https://crates.io/crates/lumera-sdk-rs) on crates.io and the library name is `lumera_sdk_rs`. Add it with `cargo add lumera-sdk-rs`. Release notes and source tarballs are in [Lumera releases](https://github.com/LumeraProtocol/releases/releases?q=sdk-rs).
 
 <Note>
-The crate is pre-1.0. Pin a version (for example `lumera-sdk-rs = "=0.1.0"`) if you need a stable surface.
+The crate is pre-1.0. Version 0.2.0 changes public types and signatures, so it is not a drop-in replacement for 0.1.0. Pin a version (for example `lumera-sdk-rs = "=0.2.0"`) if you need a stable surface. The `CHANGELOG.md` file in the crate lists the upgrade steps.
 </Note>
 
 ## Crate layout
@@ -18,12 +18,12 @@ The crate exposes seven modules. Three of them carry the client surfaces you wil
 
 | Module | Purpose |
 |---|---|
-| `chain` | Action parameters, fee lookups, transaction build, sign, broadcast, and gas simulation |
-| `snapi` | SN-API calls for upload, download, status polling, and file retrieval |
+| `chain` | Action parameters, fee lookups, transaction build, sign, broadcast, gas simulation, and confirmation waits |
+| `snapi` | SN-API calls for upload, download, task history, bounded waits, and file retrieval |
 | `cascade` | High-level orchestration over `chain` and `snapi` |
 | `config` | Settings loading from environment, `.env`, TOML, and JSON |
-| `keys` | Mnemonic derivation and address validation |
-| `crypto` | Raw message signing and ADR-036 sign bytes |
+| `keys` | Mnemonic derivation, signing modes, the `TransactionSigner` trait, and address validation |
+| `crypto` | Raw message signing in legacy or EVM mode, and ADR-036 sign bytes |
 | `error` | The single `SdkError` type |
 
 These items are re-exported at the crate root.
@@ -47,7 +47,7 @@ pub use keys::SigningIdentity;
 | `gas_price` | `String` | `0.025ulume` |
 | `snapi_base` | `String` | `http://127.0.0.1:8080` |
 
-The defaults point at a local devnet. Override them for testnet or mainnet.
+The defaults point at a local devnet. Override them for testnet or mainnet. The SDK sends no gRPC requests, so `grpc_endpoint` does not need to be reachable.
 
 ### Loading settings
 
@@ -74,7 +74,7 @@ Environment variables win over file values, which makes deployment-time override
 
 ## Cascade surface
 
-`CascadeSdk` owns a `ChainClient` and an `SnApiClient` as public fields, so you can drop to either layer directly.
+`CascadeSdk` owns a `ChainClient` and an `SnApiClient` as the public fields `chain` and `snapi`, so you can drop to either layer directly.
 
 ```rust
 use lumera_sdk_rs::{CascadeConfig, CascadeSdk};
@@ -90,16 +90,24 @@ let sdk = CascadeSdk::new(CascadeConfig::new(chain_cfg, "https://snapi.testnet.l
 |---|---|
 | `CascadeConfig::new` | `(chain: ChainConfig, snapi_base: impl Into<String>) -> Self` |
 | `CascadeConfig::with_snapi_base` | `(self, snapi_base: impl Into<String>) -> Self` |
+| `CascadeSdk::new` | `(cfg: CascadeConfig) -> Self` |
+| `CascadeSdk::with_snapi_timeouts` | `(cfg: CascadeConfig, request: Duration, transfer: Duration) -> Result<Self, SdkError>` |
+
+`CascadeSdk::new` uses the SN-API default deadlines of 30 seconds for control requests and 15 minutes for file transfers. `with_snapi_timeouts` sets both deadlines yourself.
 
 ### Workflow methods
 
 | Method | Signature |
 |---|---|
-| `register_ticket` | `(&self, chain_signing_key, arbitrary_signing_key, creator_addr: &str, file_path: &Path, req: RegisterTicketRequest) -> Result<RegisteredTicket, SdkError>` |
+| `register_ticket_with_identity` | `(&self, identity: &SigningIdentity, file_path: &Path, req: RegisterTicketRequest) -> Result<RegisteredTicket, SdkError>` |
+| `register_ticket` | `(&self, chain_signing_key: &k256::ecdsa::SigningKey, arbitrary_signing_key: &k256::ecdsa::SigningKey, creator_addr: &str, file_path: &Path, req: RegisterTicketRequest) -> Result<RegisteredTicket, SdkError>` |
 | `upload_via_snapi` | `(&self, action_id: &str, signature: &str, file_path: &Path) -> Result<String, SdkError>` |
+| `request_download_with_identity` | `(&self, action_id: &str, identity: &SigningIdentity) -> Result<String, SdkError>` |
 | `request_download` | `(&self, action_id: &str, signing_key: &k256::ecdsa::SigningKey) -> Result<String, SdkError>` |
 
-`register_ticket` does the full registration in one call. It reads the file, hashes it, builds the RaptorQ layout, signs it, computes layout IDs, looks up the fee, and submits the action. Both upload and download return a task ID you poll through `snapi`.
+The `_with_identity` methods sign in the identity's mode, so use them for EVM accounts. `register_ticket` and `request_download` always sign in legacy mode.
+
+`register_ticket_with_identity` does the full registration in one call. It reads the file, hashes it, builds the RaptorQ layout, signs it, computes layout IDs, looks up the fee, and submits the action. Both upload and download return a task ID you poll through `snapi`. For a newly uploaded action, call `chain.wait_for_committed_action` before you request a download.
 
 ### Deterministic helpers
 
@@ -112,21 +120,23 @@ These are associated functions, so call them on the type rather than an instance
 | `generate_ids` | `(base: &str, ic: u32, max: u32) -> Result<Vec<String>, SdkError>` |
 | `build_index_file` | `(layout_ids: Vec<String>, layout_signature: String) -> IndexFile` |
 | `canonical_json_bytes` | `<T: Serialize>(v: &T) -> Result<Vec<u8>, SdkError>` |
-| `random_ic` | `(max: u32) -> u32` |
+| `random_ic` | `(max: u32) -> Result<u32, SdkError>` |
 
-`compute_data_hash_b64` is BLAKE3 over the file bytes, base64 encoded. `generate_ids` compresses with zstd level 3, hashes with BLAKE3, and encodes with base58, which is what keeps IDs byte-compatible with the SuperNode implementation.
+`compute_data_hash_b64` is BLAKE3 over the file bytes, base64 encoded. `generate_ids` compresses with zstd level 3, hashes with BLAKE3, and encodes with base58, which is what keeps IDs byte-compatible with the SuperNode implementation. `random_ic` and `generate_ids` return `SdkError::InvalidInput` for a zero count or a counter range that would overflow.
 
 ### Cascade types
 
 | Type | Fields |
 |---|---|
 | `RegisterTicketRequest` | `file_name: String`, `is_public: bool`, `expiration_time: String` |
-| `RegisteredTicket` | `action_id: String`, `auth_signature: String`, `data_hash_b64: String`, `metadata_json: String` |
+| `RegisteredTicket` | `action_id: String`, `tx_hash: String`, `auth_signature: String`, `data_hash_b64: String`, `metadata_json: String` |
 | `IndexFile` | `layout_ids: Vec<String>`, `layout_signature: String`, `version: i32` |
 
 ## Chain surface
 
 `ChainClient::new(cfg: ChainConfig)` builds the client. `ChainConfig` has the same five chain fields as `SdkSettings` minus `snapi_base`, plus a builder for each one (`with_chain_id`, `with_grpc_endpoint`, `with_rpc_endpoint`, `with_rest_endpoint`, `with_gas_price`).
+
+The client reads chain state from the REST (LCD) endpoint and broadcasts through CometBFT RPC.
 
 ### Queries
 
@@ -134,10 +144,15 @@ These are associated functions, so call them on the type rather than an instance
 |---|---|
 | `get_action_params` | `(&self) -> Result<ActionParams, SdkError>` |
 | `get_action_fee_amount` | `(&self, file_size_kbs: u64) -> Result<String, SdkError>` |
+| `suggested_action_expiration` | `(&self) -> Result<String, SdkError>` |
 | `get_account_info` | `(&self, address: &str) -> Result<AccountInfo, SdkError>` |
 | `get_tx` | `(&self, tx_hash: &str) -> Result<Option<TxConfirmationStatus>, SdkError>` |
 | `get_tx_event_attributes` | `(&self, tx_hash: &str) -> Result<Option<Vec<EventAttribute>>, SdkError>` |
 | `calculate_fee_amount` | `(&self, gas_limit: u64) -> Result<Coin, SdkError>` |
+
+`suggested_action_expiration` returns a Unix timestamp inside the chain's request window. It reads the action module's `expiration_duration` and the latest block time. It also checks that the RPC node reports your configured chain ID.
+
+`calculate_fee_amount` is synchronous. It returns a `cosmos_sdk_proto::cosmos::base::v1beta1::Coin` whose `amount` is a decimal string. It multiplies `gas_price` by the gas limit with checked integer math and rounds up. A malformed or overflowing gas price returns an error.
 
 ### Transactions
 
@@ -145,13 +160,15 @@ These are associated functions, so call them on the type rather than an instance
 |---|---|
 | `register_action` | `(&self, signing_key, tx: RequestActionTxInput) -> Result<TxResult, SdkError>` |
 | `request_action_tx` | `(&self, signing_key, tx: RequestActionTxInput, memo: impl Into<String>) -> Result<RequestActionSubmitResult, SdkError>` |
-| `build_signed_tx` | `(&self, signing_key, creator: &str, msgs: Vec<Any>, memo: impl Into<String>, gas_limit: u64) -> Result<cosmrs::tx::Raw, SdkError>` |
-| `build_signed_tx_with_simulation` | `(&self, signing_key, creator: &str, msgs: Vec<Any>, memo: impl Into<String>, fallback_gas_limit: u64, gas_adjustment: f64) -> Result<(cosmrs::tx::Raw, u64), SdkError>` |
-| `broadcast_signed_tx` | `(&self, tx_raw: &cosmrs::tx::Raw, mode: BroadcastMode) -> Result<BroadcastTxResult, SdkError>` |
+| `build_signed_tx` | `(&self, signing_key, creator: &str, msgs: Vec<Any>, memo: impl Into<String>, gas_limit: u64) -> Result<TxRaw, SdkError>` |
+| `build_signed_tx_with_simulation` | `(&self, signing_key, creator: &str, msgs: Vec<Any>, memo: impl Into<String>, fallback_gas_limit: u64, gas_adjustment: f64) -> Result<(TxRaw, u64), SdkError>` |
+| `broadcast_signed_tx` | `(&self, tx_raw: &TxRaw, mode: BroadcastMode) -> Result<BroadcastTxResult, SdkError>` |
 | `send_any_msgs` | `(&self, signing_key, creator: &str, msgs: Vec<Any>, memo: impl Into<String>, gas_limit: u64, mode: BroadcastMode) -> Result<BroadcastTxResult, SdkError>` |
-| `simulate_gas_for_tx` | `(&self, tx_raw: &cosmrs::tx::Raw) -> Result<u64, SdkError>` |
+| `simulate_gas_for_tx` | `(&self, tx_raw: &TxRaw) -> Result<u64, SdkError>` |
 
-Every `signing_key` above is a `&cosmrs::crypto::secp256k1::SigningKey`. `send_any_msgs` lets you submit arbitrary Cosmos messages, so the SDK is not limited to Cascade actions.
+Every `signing_key` above is a `&impl TransactionSigner`. Pass your `SigningIdentity` to sign in its own mode, which is EVM for current networks. A bare `k256::ecdsa::SigningKey` signs in legacy mode. The signer's address must match the creator, or the call returns `SdkError::InvalidInput` before signing.
+
+`TxRaw` is `cosmos_sdk_proto::cosmos::tx::v1beta1::TxRaw` and `Any` is `cosmos_sdk_proto::Any`. Import `prost::Message` and call `encode_to_vec()` to get the wire bytes. `send_any_msgs` lets you submit arbitrary Cosmos messages, so the SDK is not limited to Cascade actions.
 
 `BroadcastMode` is `Async`, `Sync`, or `Commit`.
 
@@ -161,6 +178,11 @@ Every `signing_key` above is a `&cosmrs::crypto::secp256k1::SigningKey`. `send_a
 |---|---|
 | `wait_for_tx_confirmation` | `(&self, tx_hash: &str, timeout_secs: u64) -> Result<TxConfirmationStatus, SdkError>` |
 | `wait_for_event_attribute` | `(&self, tx_hash: &str, event_type: &str, attr_key: &str, timeout_secs: u64) -> Result<String, SdkError>` |
+| `wait_for_committed_action` | `(&self, action_id: &str, timeout: Duration, poll: Duration) -> Result<serde_json::Value, SdkError>` |
+
+`wait_for_committed_action` polls the LCD until the action state is `ACTION_STATE_DONE` or `ACTION_STATE_APPROVED`, then returns the action JSON. A rejected, failed, or expired action returns an error. Call it after an upload completes and before you request a download.
+
+`wait_for_event_attribute` also matches events from failed transactions. Check the `code` from `get_tx` to confirm success. The two transaction waits poll every 2 seconds.
 
 ### Chain types
 
@@ -172,9 +194,11 @@ Every `signing_key` above is a `&cosmrs::crypto::secp256k1::SigningKey`. `send_a
 | `RequestActionSubmitResult` | `tx_hash: String`, `action_id: String` |
 | `AccountInfo` | `address: String`, `account_number: u64`, `sequence: u64` |
 | `TxConfirmationStatus` | `tx_hash: String`, `height: i64`, `code: u32`, `raw_log: String` |
-| `BroadcastTxResult` | `tx_hash: String`, `check_tx_code: Option<u32>`, `deliver_tx_code: Option<u32>`, `log: String` |
+| `BroadcastTxResult` | `tx_hash: String`, `check_tx_code: Option<u32>`, `deliver_tx_code: Option<u32>`, `log: String`, `events: Vec<serde_json::Value>` |
 | `EventAttribute` | `event_type: String`, `key: String`, `value: String` |
 | `RequestActionTxInput` | `creator`, `action_type`, `metadata`, `price`, `expiration_time`, `file_size_kbs`, all `String`, plus `app_pubkey: Vec<u8>` |
+
+`BroadcastTxResult.events` holds the committed ABCI events in `Commit` mode and is empty in the other modes. A successful transaction can have an empty `log`. `BroadcastTxResult::action_id()` looks for the action ID in `log` first, then in `events`.
 
 ### Log helpers
 
@@ -189,49 +213,84 @@ Every `signing_key` above is a `&cosmrs::crypto::secp256k1::SigningKey`. `send_a
 
 `SnApiClient::new(base: String)` builds the client, and `base` is public.
 
+| Constructor | Signature | Deadlines |
+|---|---|---|
+| `SnApiClient::new` | `(base: String) -> Self` | 30 seconds for control requests, 15 minutes for file transfers |
+| `SnApiClient::with_request_timeout` | `(base: String, timeout: Duration) -> Result<Self, SdkError>` | One deadline for every request, file transfers included |
+| `SnApiClient::with_timeouts` | `(base: String, timeout: Duration, transfer_timeout: Duration) -> Result<Self, SdkError>` | Separate control and transfer deadlines |
+
+Both deadlines include reading the response body. They must be positive, or the constructor returns `SdkError::InvalidInput`.
+
 | Method | Signature | Endpoint |
 |---|---|---|
 | `start_cascade` | `(&self, action_id: &str, signature: &str, file_path: &Path) -> Result<String, SdkError>` | `POST /api/v1/actions/cascade` |
 | `start_cascade_bytes` | `(&self, action_id: &str, signature: &str, file_name: &str, file_bytes: Vec<u8>) -> Result<String, SdkError>` | `POST /api/v1/actions/cascade` |
-| `upload_status` | `(&self, task_id: &str) -> Result<serde_json::Value, SdkError>` | `GET /api/v1/actions/cascade/tasks/{task_id}/status` |
+| `upload_status` | `(&self, task_id: &str) -> Result<serde_json::Value, SdkError>` | `GET /api/v1/actions/cascade/tasks/{task_id}/history` |
+| `wait_for_upload` | `(&self, task_id: &str, timeout: Duration, poll_interval: Duration) -> Result<serde_json::Value, SdkError>` | `GET /api/v1/actions/cascade/tasks/{task_id}/history` |
 | `request_download` | `(&self, action_id: &str, signature: &str) -> Result<String, SdkError>` | `POST /api/v1/actions/cascade/{action_id}/downloads` |
-| `download_status` | `(&self, task_id: &str) -> Result<serde_json::Value, SdkError>` | `GET /api/v1/downloads/cascade/{task_id}/status` |
+| `request_public_download` | `(&self, action_id: &str) -> Result<String, SdkError>` | `POST /api/v1/actions/cascade/{action_id}/downloads?public=true` |
+| `download_status` | `(&self, task_id: &str) -> Result<serde_json::Value, SdkError>` | `GET /api/v1/downloads/cascade/{task_id}/history` |
+| `wait_for_download` | `(&self, task_id: &str, timeout: Duration, poll_interval: Duration) -> Result<serde_json::Value, SdkError>` | `GET /api/v1/downloads/cascade/{task_id}/history` |
 | `download_file` | `(&self, task_id: &str) -> Result<Vec<u8>, SdkError>` | `GET /api/v1/downloads/cascade/{task_id}/file` |
 
-`start_cascade` reads the file and delegates to `start_cascade_bytes`, so use the bytes form when the data is already in memory. `request_download` retries transient server errors, because a download can race with finalization right after an upload completes. Status methods return raw `serde_json::Value` rather than typed structs.
+`start_cascade` reads the file and delegates to `start_cascade_bytes`, so use the bytes form when the data is already in memory. `request_download` does not retry. A 500 response can be a signature or precondition error, so the SDK returns it to you. `request_public_download` sends no signature, and the server still enforces visibility.
+
+The status methods read the task's JSON history. They return the latest terminal event, or the latest progress event, with the full history under `events`. An empty history returns `{"status":null,"events":[]}`. Classify a snapshot with `snapi::task_outcome`, which returns `Some(TaskOutcome::Completed)` for `sdk:completed`, `Some(TaskOutcome::Failed)` for `sdk:failed`, and `None` otherwise.
+
+`wait_for_upload` and `wait_for_download` return the snapshot on `sdk:completed`. They return `SdkError::Http` on `sdk:failed` or when the timeout passes. The timeout covers requests, response bodies, and sleeps. A completed download does not verify the file bytes, so check them yourself.
 
 See the [SN-API reference](/api/sn-api) for the endpoint payloads.
 
 ## Signing identity
 
-`SigningIdentity` derives both signing keys the SDK needs from one mnemonic.
+`SigningIdentity` holds one account's key, address, and signing mode.
 
 | Field | Type |
 |---|---|
-| `chain_signing_key` | `cosmrs::crypto::secp256k1::SigningKey` |
+| `chain_signing_key` | `k256::ecdsa::SigningKey` |
 | `arbitrary_signing_key` | `k256::ecdsa::SigningKey` |
 | `address` | `String` |
 | `hrp` | `String` |
 
-Two keys exist because chain transactions and arbitrary payload signatures use different libraries.
+Both key fields hold the same key. They stay public for compatibility, and identity methods check them against the address and mode on every use. A bare key taken from `chain_signing_key` always signs in legacy mode, so pass the identity itself for EVM accounts.
+
+### Signing modes
+
+| Mode | Behavior |
+|---|---|
+| `SigningMode::Evm` | Cosmos EVM `ethsecp256k1` keys, Keccak-256 addresses and signatures, coin type 60. Accounts on chain v1.23.0 use this mode. |
+| `SigningMode::Legacy` | Cosmos `secp256k1` keys, RIPEMD-160 over SHA-256 addresses, SHA-256 signatures, coin type 118 |
+
+Both modes sign transactions with `SIGN_MODE_DIRECT`. The HD path never selects the mode. The `keys` module also exports `EVM_DERIVATION_PATH` (`m/44'/60'/0'/0/0`) and `EVM_PUBKEY_TYPE_URL` (`/cosmos.evm.crypto.v1.ethsecp256k1.PubKey`).
+
+### Methods
 
 | Method | Signature |
 |---|---|
+| `SigningIdentity::from_evm_mnemonic` | `(mnemonic: &str, hrp: &str) -> Result<Self, SdkError>` |
+| `SigningIdentity::from_mnemonic_with_mode` | `(mnemonic: &str, hrp: &str, derivation_path: &str, mode: SigningMode) -> Result<Self, SdkError>` |
 | `SigningIdentity::from_mnemonic` | `(mnemonic: &str, hrp: &str, derivation_path: &str) -> Result<Self, SdkError>` |
+| `signing_mode` | `(&self) -> SigningMode` |
+| `sign_raw_message_b64` | `(&self, message: &str) -> Result<String, SdkError>` |
 | `validate_address` | `(&self, expected_address: &str) -> Result<(), SdkError>` |
 | `SigningIdentity::validate_chain_prefix` | `(expected_address: &str, expected_hrp: &str) -> Result<(), SdkError>` |
-| `derive_signing_keys_from_mnemonic` | `(mnemonic: &str) -> Result<(secp256k1::SigningKey, k256::ecdsa::SigningKey), SdkError>` |
+| `derive_signing_keys_from_mnemonic` | `(mnemonic: &str) -> Result<(k256::ecdsa::SigningKey, k256::ecdsa::SigningKey), SdkError>` |
 
-`derive_signing_keys_from_mnemonic` is a module-level convenience that assumes the `lumera` prefix and the `m/44'/118'/0'/0/0` path.
+`from_evm_mnemonic` derives an EVM identity at `m/44'/60'/0'/0/0`. `from_mnemonic` always uses legacy mode, even with a coin type 60 path. `derive_signing_keys_from_mnemonic` is a module-level convenience that returns legacy keys for the `lumera` prefix and the `m/44'/118'/0'/0/0` path.
+
+### Transaction signer
+
+Chain transaction methods accept any `&impl TransactionSigner`. The trait has three methods, `signer_info`, `account_address`, and `sign_doc`. They use `SignerInfo`, `SignDoc`, and `TxRaw` from `cosmos_sdk_proto::cosmos::tx::v1beta1`. The SDK implements the trait for `SigningIdentity`, which signs in its own mode, and for `k256::ecdsa::SigningKey`, which signs in legacy mode.
 
 ## Crypto helpers
 
 | Function | Signature |
 |---|---|
+| `sign_raw_message_b64_with_mode` | `(sk: &k256::ecdsa::SigningKey, message: &str, mode: SigningMode) -> Result<String, SdkError>` |
 | `sign_raw_message_b64` | `(sk: &k256::ecdsa::SigningKey, message: &str) -> String` |
 | `make_adr36_sign_bytes` | `(signer: &str, message: &str) -> Result<Vec<u8>, SdkError>` |
 
-`sign_raw_message_b64` signs the raw bytes and base64 encodes the signature. `make_adr36_sign_bytes` builds the ADR-036 `MsgSignData` document used for offline signature verification. See [LumeraID](/intelligence-layer/identity/lumeraid) for how ADR-036 signatures gate access to private objects.
+`sign_raw_message_b64_with_mode` signs the raw UTF-8 bytes and returns base64 of a low-S 64-byte signature. It adds no recovery byte, `personal_sign` prefix, or ADR-036 wrapper. EVM mode hashes with Keccak-256. `sign_raw_message_b64` is the legacy SHA-256 form, kept for compatibility. `make_adr36_sign_bytes` builds the ADR-036 `MsgSignData` document used for offline signature verification. See [LumeraID](/intelligence-layer/identity/lumeraid) for how ADR-036 signatures gate access to private objects.
 
 ## Errors
 
@@ -239,20 +298,25 @@ Every fallible call returns `Result<T, SdkError>`.
 
 | Variant | Meaning |
 |---|---|
-| `SdkError::Http` | Transport or SN-API failure |
-| `SdkError::Serialization` | Encode or decode failure |
+| `SdkError::Http` | Transport failure, non-2xx response, failed SN-API task, or SN-API wait timeout |
+| `SdkError::Serialization` | Encode or decode failure, or a malformed response |
 | `SdkError::Crypto` | Key derivation or signing failure |
-| `SdkError::Chain` | Chain query or broadcast failure |
+| `SdkError::Chain` | Chain query, broadcast, or receipt failure, or a chain wait timeout |
 | `SdkError::InvalidInput` | Bad argument, unreadable file, or unsupported config extension |
 
-## Examples in the repo
+Identifiers that go into a request path are `action_id`, `task_id`, `tx_hash`, and account addresses. Each must be 1 to 128 characters of `[A-Za-z0-9._~-]`. Anything else returns `SdkError::InvalidInput` before the SDK sends a request.
+
+## Examples in the source archive
+
+The examples ship in the release source archive, not in the crates.io package.
 
 | Example | Shows |
 |---|---|
-| `examples/golden_devnet.rs` | Register a ticket, upload, request a download, and verify the hash |
+| `examples/golden_devnet.rs` | Register a ticket, upload, wait for the committed action, download, and check the bytes match |
 | `examples/custom_config.rs` | Explicit `ChainConfig` and `CascadeConfig` construction |
 | `examples/from_env_settings.rs` | Loading `SdkSettings` from the environment |
-| `examples/ui_server.rs` | An Axum server exposing the workflow over REST |
+| `examples/cascade_campaign.rs` | A repeated EVM register, upload, and download campaign |
+| `examples/ui_server.rs` | A legacy-only Axum demo server exposing the workflow over REST. Not for production use. |
 
 ## Next steps
 

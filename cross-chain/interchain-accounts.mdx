@@ -35,7 +35,7 @@ You can top the address up from any Lumera account, or over IBC from a treasury 
 Create a Cascade client configured with the ICA owner settings. `ICAOwnerHRP` is the bech32 prefix of your controller chain.
 
 ```go
-import "github.com/LumeraProtocol/sdk-go/cascade"
+import "lumera.build/sdk-go/cascade"
 
 cascadeClient, err := cascade.New(ctx, cascade.Config{
 	ChainID:         "lumera-testnet-2",
@@ -51,7 +51,7 @@ cascadeClient, err := cascade.New(ctx, cascade.Config{
 Build the action message without broadcasting it, then pack it for ICA delivery.
 
 ```go
-import "github.com/LumeraProtocol/sdk-go/ica"
+import "lumera.build/sdk-go/ica"
 
 // Build a MsgRequestAction for the ICA address without broadcasting it
 msg, err := cascadeClient.CreateRequestActionMessage(ctx, icaAddr, filePath, opts)
@@ -123,7 +123,7 @@ packedApprove := ica.PackApproveForICA(approveMsg)
 Wait for the acknowledgement, then query the action until its state reads `APPROVED`.
 
 <Note>
-  The [sdk-go examples](https://pkg.go.dev/github.com/LumeraProtocol/sdk-go/examples) contain runnable samples for the ICA request and approve flows.
+  The [sdk-go examples](https://pkg.go.dev/lumera.build/sdk-go/examples) contain runnable samples for the ICA request and approve flows.
 </Note>
 
 ## Operational notes

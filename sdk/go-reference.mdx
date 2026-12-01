@@ -4,12 +4,12 @@ sidebarTitle: "API Reference"
 description: "Config fields, client surfaces, ICA helpers, and crypto utilities in the Lumera Go SDK."
 ---
 
-This page lists the public surface of `github.com/LumeraProtocol/sdk-go`. For the generated API docs see [pkg.go.dev](https://pkg.go.dev/github.com/LumeraProtocol/sdk-go). For a guided start see the [Go SDK page](/sdk/go).
+This page lists the public surface of `lumera.build/sdk-go`. For the generated API docs see [pkg.go.dev](https://pkg.go.dev/lumera.build/sdk-go). For a guided start see the [Go SDK page](/sdk/go).
 
 ## Client factory
 
 ```go
-import lumerasdk "github.com/LumeraProtocol/sdk-go/client"
+import lumerasdk "lumera.build/sdk-go/client"
 
 client, err := lumerasdk.New(ctx, cfg, kr, opts...)
 defer client.Close()
@@ -66,7 +66,7 @@ Upload options for interchain flows include `cascade.WithICACreatorAddress`, `ca
 For interchain account flows you can build the Cascade client directly with owner settings.
 
 ```go
-import "github.com/LumeraProtocol/sdk-go/cascade"
+import "lumera.build/sdk-go/cascade"
 
 cascadeClient, err := cascade.New(ctx, cascade.Config{
 	ChainID:         chainID,
@@ -117,7 +117,7 @@ sdkcrypto.ImportKey(kr, "host-key", "mnemonic.txt", "inj", sdkcrypto.KeyTypeEVM)
 
 ## Examples
 
-The [examples](https://pkg.go.dev/github.com/LumeraProtocol/sdk-go/examples) in the module have runnable samples for cascade upload and download, action queries, multi account factories, EVM balance reads, Ethereum format transfers, ERC20 conversion, precompile calls, and ICA request and approve flows.
+The [examples](https://pkg.go.dev/lumera.build/sdk-go/examples) in the module have runnable samples for cascade upload and download, action queries, multi account factories, EVM balance reads, Ethereum format transfers, ERC20 conversion, precompile calls, and ICA request and approve flows.
 
 ## Next steps
 

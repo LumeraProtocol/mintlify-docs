@@ -60,8 +60,8 @@ import { CHAIN_ID, LUMERA_CHAIN_INFO } from "./chain-config";
 // Register the Lumera chain and request wallet access
 await window.keplr.experimentalSuggestChain(LUMERA_CHAIN_INFO);
 
-// getKeplrSigner returns a unified signer with getAccounts, signDirect,
-// signAmino, and signArbitrary already wired up.
+// getKeplrSigner returns a WalletSigner with getAccounts and signArbitrary.
+// The SDK picks signDirect or signAmino, whichever Keplr supplies.
 const signer = await getKeplrSigner(CHAIN_ID);
 const [account] = await signer.getAccounts();
 
@@ -230,7 +230,7 @@ import (
 	"fmt"
 
 	"github.com/cosmos/cosmos-sdk/crypto/keyring"
-	lumerasdk "github.com/LumeraProtocol/sdk-go/client"
+	lumerasdk "lumera.build/sdk-go/client"
 	"go.uber.org/zap"
 )
 

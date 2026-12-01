@@ -33,7 +33,7 @@
 ## Content boundaries
 
 - Every command, version, endpoint, and number must be verified against the official LumeraProtocol GitHub repos or live endpoints. Never invent values.
-- The JS SDK is `@lumera-protocol/sdk-js` on npm. Never reference `@0xkaleab/sdk-js`. The Go SDK is `github.com/LumeraProtocol/sdk-go` and the Rust SDK is `github.com/LumeraProtocol/sdk-rs`.
+- The JS SDK is `@lumera-protocol/sdk-js` on npm. Never reference `@0xkaleab/sdk-js`. The Go SDK module is `lumera.build/sdk-go` (formerly `github.com/LumeraProtocol/sdk-go`, which stops at v1.2.0). The Rust SDK is `lumera-sdk-rs` on crates.io, from `github.com/LumeraProtocol/sdk-rs`.
 - Modules are documented on the single `protocol/modules` page, not as per module x/ reference pages.
 - Individual LEPs are not documented. The `protocol/governance` page covers governance and links to the LEP files on GitHub.
 - The Smart contracts section covers the EVM (overview, MetaMask, Remix, OpenRPC, precompiles). The EVM is live on mainnet and testnet. Both run `v1.23.0`. Mainnet gained the EVM with `v1.23.0` on 19 November 2026, and testnet with `v1.20.0` on 2 July 2026. The mainnet EVM migration window closes on 19 February 2027.

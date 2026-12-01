@@ -10,8 +10,8 @@ Lumera Protocol ships official SDKs for JavaScript and Go. This page installs bo
 
 | SDK | Requirement |
 | --- | --- |
-| JavaScript | Node.js 18 or later |
-| Go | Go 1.26 |
+| JavaScript | Node.js 18 or later. Native ESM needs Node.js 20 or later |
+| Go | Go 1.27.4 or later |
 
 You also need two things before you upload.
 
@@ -110,7 +110,7 @@ The Go SDK targets server-side applications, CLI tools, and backend services. It
 go mod init your-project
 
 # Add the SDK
-go get github.com/LumeraProtocol/sdk-go@latest
+go get lumera.build/sdk-go@v1.3.0
 ```
 
 For a full walkthrough, see [Go SDK](/sdk/go).
