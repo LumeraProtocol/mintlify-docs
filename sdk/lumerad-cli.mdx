@@ -6,31 +6,37 @@ description: "Use the lumerad command line tool to query chain state, submit tra
 
 `lumerad` is the Lumera blockchain node binary and the primary command-line tool for interacting with the Lumera Protocol. You use it to run a full node, query any on-chain state, submit transactions, manage cryptographic keys, and work with Lumera-specific modules such as actions (Cascade/Sense), claims, and the SuperNode registry. It is built on the Cosmos SDK and follows the same command conventions as other Cosmos chains. Existing Cosmos familiarity transfers directly.
 
-The current release is `v1.20.1-hotfix` (July 14, 2026). Version `v1.20.0` was the Aurora Convergence EVM upgrade.
+The current release is `v1.23.0` (November 9, 2026), named Aurora Australis. Mainnet and testnet both run it.
 
 ---
 
 ## Installation
 
-### Build from source
+### Install the prebuilt binary
+
+Lumera publishes a prebuilt `linux/amd64` binary on the [releases page](https://github.com/LumeraProtocol/lumera/releases) for every release.
 
 <Steps>
-  <Step title="Clone the repository">
+  <Step title="Download the release">
     ```shell
-    git clone https://github.com/LumeraProtocol/lumera
-    cd lumera
+    LUMERA_VERSION=v1.23.0
+    curl -fsSL -O "https://github.com/LumeraProtocol/lumera/releases/download/${LUMERA_VERSION}/release_checksum"
+    ASSET=$(awk '{print $2}' release_checksum)
+    curl -fsSL -O "https://github.com/LumeraProtocol/lumera/releases/download/${LUMERA_VERSION}/${ASSET}"
     ```
   </Step>
-  <Step title="Build the binary">
+  <Step title="Verify the checksum">
     ```shell
-    make build
+    sha256sum -c release_checksum
     ```
-    The compiled binary is placed at `build/lumerad`. You can also run `make build-debug` to include debug symbols.
+    The output must end in `OK`. If it prints `FAILED`, download the files again.
   </Step>
   <Step title="Install system-wide">
     ```shell
-    sudo mv build/lumerad /usr/local/bin/
+    tar -xzf "$ASSET"
+    sudo ./install.sh
     ```
+    The installer copies `lumerad` into `/usr/local/bin` and `libwasmvm.x86_64.so` into `/usr/lib`.
   </Step>
   <Step title="Verify the installation">
     ```shell
@@ -39,7 +45,7 @@ The current release is `v1.20.1-hotfix` (July 14, 2026). Version `v1.20.0` was t
   </Step>
 </Steps>
 
-**Prerequisites.** You need Go 1.26+ (see `go.mod` for the exact version) and `make`. The `libwasmvm` shared library is built automatically during `make build`. You can also source it from the [CosmWasm releases page](https://github.com/CosmWasm/wasmvm/releases).
+The GitHub repository publishes releases only. Development happens in a private repository, so `git clone` does not give you buildable source. Each new release attaches a source tarball, such as `lumera-v1.23.0-src.tar.gz`, if you need to build it yourself.
 
 ---
 

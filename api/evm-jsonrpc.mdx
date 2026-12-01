@@ -4,17 +4,17 @@ sidebarTitle: "EVM JSON-RPC"
 description: "Call standard Ethereum JSON-RPC methods on Lumera EVM nodes over HTTP and WebSocket."
 ---
 
-Lumera Protocol nodes on EVM enabled networks serve a standard Ethereum JSON-RPC API. HTTP runs on port 8545 and WebSocket on port 8546, both enabled by default on upgraded nodes. Any tool that speaks Ethereum RPC works unchanged. Hardhat, Foundry, Ethers, viem, and MetaMask all connect by pointing at the endpoint and chain ID below.
+Lumera Protocol nodes serve a standard Ethereum JSON-RPC API. HTTP runs on port 8545 and WebSocket on port 8546, both enabled by default on upgraded nodes. Any tool that speaks Ethereum RPC works unchanged. Hardhat, Foundry, Ethers, viem, and MetaMask all connect by pointing at the endpoint and chain ID below.
 
-The EVM is live on testnet today. Mainnet runs `v1.12.0` and gains the EVM JSON-RPC with its [EVM upgrade](/upgrades/evm-upgrade).
+The EVM is live on mainnet and testnet. The examples below use the testnet endpoint.
 
 ## Base URLs and chain ID
 
 | Network | HTTP endpoint | Status |
 |---|---|---|
 | Testnet | `https://evm-rpc.testnet.lumera.io` | Live |
-| Mainnet | `https://evm-rpc.lumera.io` | Answers after the EVM upgrade |
-| Your own node | `http://localhost:8545` | EVM enabled builds (v1.20.0 and later) |
+| Mainnet | `https://evm-rpc.lumera.io` | Live |
+| Your own node | `http://localhost:8545` | Any current `lumerad` release |
 
 The EVM chain ID is `76857769` on every Lumera network. JSON-RPC returns it as hex `0x494c1a9`. The currency symbol is LUME, exposed to the EVM as the 18 decimal denom `alume`.
 

@@ -179,10 +179,10 @@ sudo systemctl restart lumera
 sudo journalctl -fu lumera
 ```
 
-Stage the upgrade binary. The directory name must exactly match the upgrade plan `name`, for example `v1.20.1`.
+Stage the upgrade binary. The directory name must exactly match the upgrade plan `name`, for example `v1.23.0`. The release tag usually matches the plan name. Read the release notes to confirm, because the testnet `v1.20.2` plan used the `v1.20.3` binary.
 
 ```bash
-UPGRADE_NAME="v1.20.1"     # from: lumerad query upgrade plan
+UPGRADE_NAME="v1.23.0"     # from: lumerad query upgrade plan
 mkdir -p "$HOME/.lumera/cosmovisor/upgrades/$UPGRADE_NAME/bin"
 
 cd ~/lumera-install
@@ -215,7 +215,7 @@ sudo systemctl stop lumera
 systemctl is-active lumera        # should print: inactive
 
 cd ~/lumera-install
-UPGRADE_NAME="v1.20.1"     # from: lumerad query upgrade plan
+UPGRADE_NAME="v1.23.0"     # from: lumerad query upgrade plan
 curl -fsSL -O "https://github.com/LumeraProtocol/lumera/releases/download/${UPGRADE_NAME}/release_checksum"
 ASSET=$(awk '{print $2}' release_checksum)
 curl -fsSL -O "https://github.com/LumeraProtocol/lumera/releases/download/${UPGRADE_NAME}/${ASSET}"

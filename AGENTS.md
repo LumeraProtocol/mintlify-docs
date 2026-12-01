@@ -36,7 +36,8 @@
 - The JS SDK is `@lumera-protocol/sdk-js` on npm. Never reference `@0xkaleab/sdk-js`. The Go SDK is `github.com/LumeraProtocol/sdk-go` and the Rust SDK is `github.com/LumeraProtocol/sdk-rs`.
 - Modules are documented on the single `protocol/modules` page, not as per module x/ reference pages.
 - Individual LEPs are not documented. The `protocol/governance` page covers governance and links to the LEP files on GitHub.
-- The Smart contracts section covers the EVM (overview, MetaMask, Remix, OpenRPC, precompiles). The EVM is live on testnet only. Mainnet runs v1.12.0 until its upgrade. Never claim the EVM is live on mainnet.
+- The Smart contracts section covers the EVM (overview, MetaMask, Remix, OpenRPC, precompiles). The EVM is live on mainnet and testnet. Both run `v1.23.0`. Mainnet gained the EVM with `v1.23.0` on 19 November 2026, and testnet with `v1.20.0` on 2 July 2026. The mainnet EVM migration window closes on 19 February 2027.
+- The `lumera` and `supernode` GitHub repos publish releases only. Their source and `docs/` paths are gone, so never link to `tree/master` or `blob/master` paths in them, and never tell readers to build from a `git clone`.
 - Do not document the Pastel claims or legacy migration flow. The team ruled it out for now. Related drafts live in `drafts/`.
 - Network upgrade migration details belong in the Network upgrades section, not in the validator or SuperNode sections.
 - When quoting fee numbers or parameters, note that governance can change them.

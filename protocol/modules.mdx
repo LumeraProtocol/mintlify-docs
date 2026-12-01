@@ -4,7 +4,7 @@ sidebarTitle: "Modules"
 description: "A guided map of the custom, EVM, and standard modules on the Lumera chain."
 ---
 
-Lumera Protocol runs on the Cosmos SDK with five custom modules that implement the protocol logic, an EVM module family added by the v1.20.0 upgrade, and the standard Cosmos modules. This page maps each module, the state it holds, its key messages, and where the deeper documentation lives. For how the layers fit together, read the [architecture overview](/architecture).
+Lumera Protocol runs on the Cosmos SDK with five custom modules that implement the protocol logic, an EVM module family added by the EVM upgrade, and the standard Cosmos modules. This page maps each module, the state it holds, its key messages, and where the deeper documentation lives. For how the layers fit together, read the [architecture overview](/architecture).
 
 | Module | Role | Deeper docs |
 |---|---|---|
@@ -46,7 +46,7 @@ Registration happens on chain with `lumerad tx supernode register-supernode VALO
 
 ## EVM modules
 
-The v1.20.0 upgrade added Cosmos EVM support through five modules. The EVM is live on testnet today. Mainnet runs v1.12.0 and gains the EVM with its upgrade.
+The EVM upgrade added Cosmos EVM support through five modules. Testnet gained them with `v1.20.0` and mainnet with `v1.23.0`. The EVM is live on both networks.
 
 | Module | Role |
 |---|---|
@@ -72,6 +72,6 @@ Lumera also ships the standard Cosmos SDK modules, which behave as they do on an
     How proposals change module parameters.
   </Card>
   <Card title="EVM upgrade" icon="bolt" href="/upgrades/evm-upgrade">
-    The v1.20.0 upgrade that added the EVM module family.
+    The upgrade that added the EVM module family.
   </Card>
 </CardGroup>

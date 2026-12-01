@@ -217,9 +217,14 @@ Note: Chain state and protocol-service storage requirements grow over time. Main
 
 ## EVM Access
 
-Beginning with `v1.20.0`, Lumera nodes enable the EVM JSON-RPC server and OpenRPC discovery by default, allowing a node to support Ethereum-compatible tooling such as Hardhat, Foundry, and standard wallet integrations.
+The EVM is live on Mainnet and Testnet. Lumera nodes enable the EVM JSON-RPC server and OpenRPC discovery by default. That lets a node serve Ethereum tooling such as Hardhat, Foundry, and standard wallets.
 
-Mainnet and Testnet may upgrade on different schedules. Confirm the software version currently deployed on a network before relying on EVM functionality. See the [Smart Contracts overview](/smart-contracts/overview) for configuration and development details.
+| Service | Mainnet | Testnet |
+| --- | --- | --- |
+| **EVM JSON-RPC** | `https://evm-rpc.lumera.io` | `https://evm-rpc.testnet.lumera.io` |
+| **EVM chain ID** | `76857769` | `76857769` |
+
+See the [Smart Contracts overview](/smart-contracts/overview) for configuration and development details.
 
 ## Resources and Support
 

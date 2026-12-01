@@ -4,9 +4,9 @@ sidebarTitle: "Overview"
 description: "Deploy Solidity contracts on Lumera with standard Ethereum tooling and reach native modules through precompiles."
 ---
 
-Lumera Protocol runs three execution environments side by side. Native Cosmos SDK modules power Cascade and staking. CosmWasm runs Rust smart contracts. The v1.20.0 Aurora Convergence upgrade added a full EVM that runs Solidity and Vyper contracts.
+Lumera Protocol runs three execution environments side by side. Native Cosmos SDK modules power Cascade and staking. CosmWasm runs Rust smart contracts. The [EVM upgrade](/upgrades/evm-upgrade) added a full EVM that runs Solidity and Vyper contracts.
 
-The EVM is live on testnet (`lumera-testnet-2`). Mainnet still runs `v1.12.0` and gains EVM support with its upgrade, so build and test against testnet for now.
+The EVM is live on mainnet (`lumera-mainnet-1`) and testnet (`lumera-testnet-2`). Build and test against testnet first, where LUME has no value.
 
 This page gives you the complete picture of the EVM support. The rest of this section shows each piece in practice, from wallet setup to precompile calls.
 
@@ -15,7 +15,7 @@ This page gives you the complete picture of the EVM support. The rest of this se
 
 ## What the EVM support includes
 
-Lumera integrates Cosmos EVM v0.6.0 directly into the chain. It is not a sidechain or a bridge. On EVM enabled networks it includes the following.
+Lumera integrates Cosmos EVM v0.6.4 directly into the chain. It is not a sidechain or a bridge. It includes the following.
 
 - Ethereum JSON-RPC and WebSocket endpoints, enabled by default on every upgraded node
 - An EVM indexer and transaction tracing
@@ -34,7 +34,7 @@ Lumera uses Ethereum style key derivation (`eth_secp256k1`, BIP44 coin type 60).
 | Cosmos address | `lumera1...` | Keplr, `lumerad`, Cosmos endpoints |
 | Ethereum address | `0x...` | MetaMask, EVM tooling, JSON-RPC |
 
-Both point to the same funds and the same state. Accounts created before a network's v1.20.0 upgrade need a one time migration. See the [EVM upgrade page](/upgrades/evm-upgrade).
+Both point to the same funds and the same state. Accounts created before a network's EVM upgrade need a one time migration. On mainnet the deadline is 19 February 2027. See [EVM migration](/evm-migration).
 
 ## Token precision
 

@@ -34,22 +34,20 @@ From a synced node, `lumerad status` and `lumerad query upgrade plan` return the
 
 | | Mainnet (`lumera-mainnet-1`) | Testnet (`lumera-testnet-2`) |
 | --- | --- | --- |
-| `lumerad` | `v1.12.0` | `v1.20.2-rc1` |
-| Height when checked | 7,184,647 | 6,900,051 |
+| `lumerad` | `v1.23.0` | `v1.23.0` |
+| Height when checked | 8,094,696 | 7,814,607 |
 | Scheduled upgrade | None on chain | None on chain |
-| SuperNode release in widest use | `v2.5.2` | `v2.6.x-testnet` |
+| Latest SuperNode release | `v2.8.0` | `v2.8.0-testnet` |
 
-Checked 2 October 2026. SuperNode versions vary across operators; the live distribution is in the [version matrix](https://lumescope.lumera.io/v1/version/matrix).
+Checked 1 December 2026. SuperNode versions vary across operators. The live distribution is in the [version matrix](https://lumescope.lumera.io/v1/version/matrix).
 
 <Note>
-  Mainnet runs the `v1.12.0` line and testnet runs the `v1.20.x` line, so testnet carries features mainnet does not yet have, including the EVM. Check a feature's availability on your target network before building against it.
+  Both networks run `v1.23.0`, named Aurora Australis. The EVM is now live on mainnet and testnet alike. Mainnet accounts created before the upgrade have until 19 February 2027 to migrate. See [EVM migration](/evm-migration).
 </Note>
 
 ## Next upgrade
 
 Neither network has an upgrade plan on chain. `current_plan` returns `null` on both.
-
-The mainnet EVM upgrade (Aurora Convergence, the `v1.20.x` line) was planned for block `6,715,000` and did not execute; mainnet passed that height on `v1.12.0`. It has been rescheduled and the new date is to be announced. See [the EVM upgrade](/upgrades/evm-upgrade).
 
 ## Applied upgrades
 
@@ -68,15 +66,18 @@ Heights at which each upgrade handler executed, read from `applied_plan`. A dash
 | `v1.20.0` | — | 5,547,000 |
 | `v1.20.1` | — | 5,615,000 |
 | `v1.20.2` | — | 6,149,000 |
+| `v1.23.0` | 7,912,500 | 7,510,000 |
+
+Mainnet went straight from `v1.12.0` to `v1.23.0` on 19 November 2026. It never ran the `v1.20.x` line. Testnet applied `v1.23.0` on 11 November 2026.
 
 Query any one of them directly:
 
 ```bash
-curl -s https://lcd.lumera.io/cosmos/upgrade/v1beta1/applied_plan/v1.12.0 | jq .
+curl -s https://lcd.lumera.io/cosmos/upgrade/v1beta1/applied_plan/v1.23.0 | jq .
 ```
 
 <Warning>
-  Build your node from a tag that carries every handler your target network has already applied. A binary missing a handler halts at that upgrade height and cannot sync past it. Testnet has applied `v1.20.2`, so a testnet node needs `v1.20.2` or newer.
+  Build your node from a tag that carries every handler your target network has already applied. A binary missing a handler halts at that upgrade height and cannot sync past it. Both networks have applied `v1.23.0`, so a node needs `v1.23.0` or newer to reach the tip.
 </Warning>
 
 ## Next steps
@@ -86,6 +87,6 @@ curl -s https://lcd.lumera.io/cosmos/upgrade/v1beta1/applied_plan/v1.12.0 | jq .
     Chain IDs, endpoints, and denominations.
   </Card>
   <Card title="EVM upgrade" icon="arrow-up-right-dots" href="/upgrades/evm-upgrade">
-    What Aurora Convergence changes and what operators must do.
+    What the EVM upgrade changed and what operators must do.
   </Card>
 </CardGroup>

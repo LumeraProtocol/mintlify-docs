@@ -1,18 +1,20 @@
 ---
-title: "v1.20.0 EVM upgrade"
-sidebarTitle: "v1.20.0 EVM Upgrade"
-description: "The Aurora Convergence release added full EVM support and changed key derivation, and its mainnet date is to be announced."
+title: "The Lumera EVM upgrade"
+sidebarTitle: "EVM Upgrade"
+description: "The EVM upgrade added full Ethereum compatibility and changed key derivation, and it is now live on mainnet and testnet."
 ---
 
-The v1.20.0 release, named Aurora Convergence, added full EVM compatibility to Lumera Protocol. It shipped on June 25, 2026 and is live on testnet (`lumera-testnet-2` runs the `v1.20.2` line). Mainnet still runs `v1.12.0`, so the mainnet upgrade is ahead. This page explains what changed and what users and operators need to do when their network upgrades.
+Lumera Protocol now runs a full EVM next to its Cosmos SDK modules and CosmWasm. The two networks reached it on different paths. Testnet gained the EVM with the `v1.20.0` release, named Aurora Convergence, on 2 July 2026. Mainnet skipped the `v1.20.x` line and gained the EVM with `v1.23.0`, named Aurora Australis, on 19 November 2026.
+
+This page explains what changed and what users and operators need to do.
 
 <Warning>
-  The mainnet upgrade has been rescheduled, and the new date is to be announced. It was planned for block `6,715,000`. Mainnet passed that height on `v1.12.0` without upgrading, and no upgrade plan is on chain yet. Check [network status and upgrades](/networks-status) for the live versions and upgrade plan.
+  The mainnet migration window is open now. Mainnet accounts created before the upgrade must migrate by 19 February 2027 at 16:19 UTC to keep their staking. See [EVM migration](/evm-migration).
 </Warning>
 
 ## What changed
 
-- Cosmos EVM v0.6.0 runs Solidity contracts natively alongside Cosmos SDK modules and CosmWasm
+- Cosmos EVM v0.6.4 runs Solidity contracts natively alongside Cosmos SDK modules and CosmWasm
 - New modules `x/vm`, `x/feemarket`, `x/precisebank`, `x/erc20`, and `x/evmigration`
 - Key derivation moved from `secp256k1` (coin type 118) to `eth_secp256k1` (coin type 60)
 - An 18 decimal EVM denom `alume` bridges to the native 6 decimal `ulume`
@@ -21,16 +23,21 @@ The v1.20.0 release, named Aurora Convergence, added full EVM compatibility to L
 
 Both execution environments run on the same chain and share the same state and the same security. Nothing on the Cosmos side is removed. IBC, validators, SuperNodes, governance, and bech32 addresses continue to work as before.
 
+`v1.23.0` also brought the Cosmos EVM security fixes from v0.6.3 and v0.6.4 and updated the Cosmos SDK, CometBFT, ibc-go, and wasmd. It added the SuperNode `debug_port` setting and made Cascade registration fees match the quoted fee for the declared file size. The [v1.23.0 release notes](https://github.com/LumeraProtocol/lumera/releases/tag/v1.23.0) list every change.
+
 See the [smart contracts overview](/smart-contracts/overview) for the developer view.
 
 ## Release timeline
 
 | Release | Date | Notes |
 |---|---|---|
-| `v1.20.0` | June 25, 2026 | Aurora Convergence, the EVM upgrade |
-| `v1.20.1` | July 6, 2026 | Fixes on top of v1.20.0 |
+| `v1.20.0` | June 25, 2026 | Aurora Convergence, the EVM upgrade. Applied on testnet |
+| `v1.20.1` | July 6, 2026 | Fixes on top of v1.20.0. Applied on testnet |
 | `v1.20.1-hotfix` | July 14, 2026 | Fixes on top of v1.20.1 |
-| `v1.20.2` | August 2026 | Upgrade applied on testnet.|
+| `v1.20.3` | August 23, 2026 | Binary for the testnet `v1.20.2` upgrade plan |
+| `v1.23.0` | November 9, 2026 | Aurora Australis. Brought the EVM to mainnet. Applied on both networks |
+
+[Network status and upgrades](/networks-status) lists the exact height of every upgrade on each network.
 
 ## Why account keys changed
 
@@ -41,16 +48,16 @@ The practical effect is that the same mnemonic now derives a different Lumera ad
 After migration one account works in both wallets. Keplr shows the bech32 form starting `lumera1`. MetaMask shows the hex form starting `0x`. Both point at the same funds.
 
 <Warning>
-  Migration is irreversible and time-limited. The window closes three calendar months after your network upgrades. Delegations and unbonding left at a legacy address become permanently unrecoverable after that. See [EVM migration](/evm-migration) for the deadline and the steps.
+  Migration is irreversible and time-limited. The window closes three calendar months after your network upgrades. On mainnet that is 19 February 2027. Delegations and unbonding left at a legacy address become permanently unrecoverable after that. See [EVM migration](/evm-migration) for the deadline and the steps.
 </Warning>
 
 ## For node operators
 
-The release adds several EVM sections to `app.toml`, covering `[evm]`, `[evm.mempool]`, `[json-rpc]`, and rate limiting. Nodes on v1.20.0 and later fill in missing sections automatically on first start.
+The release adds several EVM sections to `app.toml`, covering `[evm]`, `[evm.mempool]`, `[json-rpc]`, and rate limiting. Nodes on an EVM release fill in missing sections automatically on first start.
 
-Mainnet rejects the `debug`, `personal`, and `admin` JSON-RPC namespaces. Public RPC operators should review the [node config guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/node-evm-config-guide.md) before the upgrade height, and the [tuning guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/tune-guide.md) for parameter sizing.
+Mainnet rejects the `debug`, `personal`, and `admin` JSON-RPC namespaces. Public RPC operators should review the [node config guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/node-evm-config-guide.md) and the [tuning guide](https://github.com/LumeraProtocol/lumera/blob/master/docs/evm-integration/user-guides/tune-guide.md) for parameter sizing.
 
-Validators should stage the new binary in Cosmovisor ahead of the upgrade height. See [validator operations](/validators/mainnet/operations) for the procedure, including the `libwasmvm` step that catches operators out on every release.
+`v1.23.0` ships `libwasmvm` v3.0.8. Install the bundled `libwasmvm.x86_64.so` into `/usr/lib` next to `lumerad`. See [validator operations](/validators/mainnet/operations) for how to stage future upgrades in Cosmovisor.
 
 ## Next steps
 
@@ -60,10 +67,10 @@ Validators should stage the new binary in Cosmovisor ahead of the upgrade height
   </Card>
 
   <Card title="Smart contracts" icon="file-code" href="/smart-contracts/overview">
-    What you can build now that the EVM is live.
+    What you can build now that the EVM is live on both networks.
   </Card>
 
   <Card title="Validator operations" icon="shield" href="/validators/mainnet/operations">
-    Stage the binary and prepare for the upgrade height.
+    Stage binaries and prepare for future upgrade heights.
   </Card>
 </CardGroup>

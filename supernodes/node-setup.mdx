@@ -267,28 +267,25 @@ The registration flow on the next page signs a `staking delegate` transaction wi
 You only need the `lumerad` **CLI binary** here, not a full chain node. Do **not** run `lumerad init` or `lumerad start` on this host. Doing so would spin up a second, unrelated chain node in `~/.lumera/` that has nothing to do with your SuperNode. You install the binary only to run `lumerad tx` and `lumerad keys` subcommands against the SuperNode keyring.
 </Note>
 
-### Build lumerad from source
+### Install the prebuilt binary
 
-Clone the Lumera repository, check out the release tag matching your network, and build the binary into `~/go/bin/`.
+Lumera publishes a prebuilt `linux/amd64` binary for every release. Download the version your network runs, currently `v1.23.0` on both mainnet and testnet, and verify it before you install it.
 
 ```bash
-git clone https://github.com/LumeraProtocol/lumera.git ~/lumera-src
-cd ~/lumera-src
-git checkout v1.20.2   # testnet tag, use the current release tag if newer
-go build -o ~/go/bin/lumerad ./cmd/lumera
+LUMERA_VERSION=v1.23.0
+
+mkdir -p ~/lumera-install && cd ~/lumera-install
+curl -fsSL -O "https://github.com/LumeraProtocol/lumera/releases/download/${LUMERA_VERSION}/release_checksum"
+ASSET=$(awk '{print $2}' release_checksum)
+curl -fsSL -O "https://github.com/LumeraProtocol/lumera/releases/download/${LUMERA_VERSION}/${ASSET}"
+sha256sum -c release_checksum
 ```
 
-<Note>
-The build needs the Go version pinned in the repo's `go.mod` (currently Go 1.26.2). The Go from `apt` may be older. If the build fails on the Go version, install a newer Go from https://go.dev/dl/ first.
-</Note>
-
-### Add lumerad to your PATH
-
-By default `~/go/bin` is not on your shell PATH, so `lumerad` returns `command not found` even after a successful build. Add it.
+If the check prints `FAILED`, delete the files and download them again. Then extract the archive and run the bundled installer. It copies `lumerad` into `/usr/local/bin` and installs `libwasmvm.x86_64.so` into `/usr/lib`.
 
 ```bash
-echo 'export PATH="$HOME/go/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
+tar -xzf "$ASSET"
+sudo ./install.sh
 lumerad version
 ```
 

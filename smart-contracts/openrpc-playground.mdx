@@ -6,7 +6,7 @@ description: "Discover every JSON-RPC method a Lumera node supports through the 
 
 Lumera publishes a machine readable API catalog in the [OpenRPC](https://open-rpc.org/) format. Wallets, developer tools, and code generators can discover every JSON-RPC method the node supports, including parameters, return types, and usage examples. This page shows how to fetch the spec and browse it interactively.
 
-The EVM and its JSON-RPC surface are live on testnet (`lumera-testnet-2`) only. Mainnet gains them with its [EVM upgrade](/upgrades/evm-upgrade).
+The EVM and its JSON-RPC surface are live on mainnet (`lumera-mainnet-1`) and testnet (`lumera-testnet-2`). The examples use the testnet endpoint. Swap in `https://evm-rpc.lumera.io` to query mainnet.
 
 ## Two ways to fetch the spec
 
@@ -32,7 +32,7 @@ Expected output.
 ```json
 {
   "title": "Lumera Cosmos EVM JSON-RPC API",
-  "version": "cosmos/evm v0.6.0",
+  "version": "cosmos/evm v0.6.4",
   "description": "Auto-generated method catalog from Cosmos EVM JSON-RPC namespace implementations."
 }
 ```
